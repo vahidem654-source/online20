@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۵</div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۶</div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -2822,7 +2822,7 @@ async function rec(text){
  if(R)return toast('ضبط در حال انجام است');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder)return toast('این قابلیت فقط در Chrome یا Edge روی لپ‌تاپ کار می‌کند');
  if(!String(text||'').trim())return toast('متنی برای خواندن نیست');
- let ms;try{ms=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'})}catch(e){return toast('ضبط لغو شد')}
+ let ms;try{ms=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,systemAudio:'include'})}catch(e){return toast('ضبط لغو شد')}
  const at=ms.getAudioTracks();ms.getVideoTracks().forEach(t=>t.stop());
  if(!at.length){ms.getTracks().forEach(t=>t.stop());return alert('صدا به اشتراک گذاشته نشد.\n\nدوباره بزن و تیک «Share tab audio» (برای تب) یا «Share system audio» (برای Entire screen در ویندوز) را روشن کن.')}
  const as=new MediaStream(at),ch=[];let mr,peak=0,ac,an,tmr;try{ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();ac.createMediaStreamSource(as).connect(an);const buf=new Uint8Array(an.fftSize);tmr=setInterval(()=>{an.getByteTimeDomainData(buf);for(const v of buf)peak=Math.max(peak,Math.abs(v-128))},100)}catch(e){peak=-1}try{mr=new MediaRecorder(as)}catch(e){return toast('ضبط شروع نشد')}
