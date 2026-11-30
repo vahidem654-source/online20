@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۱۵</div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۱۹</div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -155,7 +155,7 @@ function newExam(){ex={id:uid(),title:'آزمون جدید',rows:[],t:Date.now()
 const saveBlob=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},8000)};
 // ---------- helpers
 const strip=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent};
-const R_DOTS=()=>/\.{3,}|…{2,}/g,nzb=x=>String(x==null?'':x).replace(/[\u200c\u200f\u200e\s]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase(),LSV=()=>+ex.ls||1.7,mgv=()=>{const m=(ex&&ex.mg)||{},g=k=>{const v=m[k];if(v===undefined||v===''||v===null)return 15;const n=+v;return Number.isFinite(n)?Math.min(40,Math.max(0,n)):15};return{t:g('t'),r:g('r'),b:g('b'),l:g('l')}},tw=mm=>Math.round(mm*56.6929),CPV=()=>ex.cp!=null?+ex.cp:4,FS=()=>ex.fs!=null?+ex.fs:14;
+const R_DOTS=()=>/\.{3,}|…{2,}|_{3,}/g,nzb=x=>String(x==null?'':x).replace(/[\u200c\u200f\u200e\s]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase(),LSV=()=>+ex.ls||1.7,mgv=()=>{const m=(ex&&ex.mg)||{},g=k=>{const v=m[k];if(v===undefined||v===''||v===null)return 15;const n=+v;return Number.isFinite(n)?Math.min(40,Math.max(0,n)):15};return{t:g('t'),r:g('r'),b:g('b'),l:g('l')}},tw=mm=>Math.round(mm*56.6929),CPV=()=>ex.cp!=null?+ex.cp:4,FS=()=>ex.fs!=null?+ex.fs:14;
 function legacy(it){if(it.type=='blank'&&!it.blanks){const a=[];it.html=(it.html||'').replace(/\[\[(.*?)\]\]/g,(m,x)=>{a.push(strip(x));return'……………'});it.blanks=a}
  if(it.type=='paren'&&it.opts&&it.ans==null){const o='( '+it.opts.join(' - ')+' )';it.html=(it.html||'').includes('{{}}')?it.html.replace('{{}}',o):(it.html||'')+' '+o;it.ans=it.opts[it.ok]||'';delete it.opts;delete it.ok}return it}
 const migr=e=>(e.rows||[]).forEach(r=>{r.items.forEach(legacy);if(+r.score&&r.items.every(i=>!i.score)){const n=r.items.length,q=+(r.score/n).toFixed(2);r.items.forEach((i,k)=>i.score=k?q:+(r.score-q*(n-1)).toFixed(2))}});
@@ -768,31 +768,34 @@ const dg=s=>String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).r
 const labOk=(tok,k)=>{tok=dg(tok).trim().toLowerCase();return tok==String(k+1)||tok==['الف','ب','ج','د','ه','و'][k]||tok==['الف','ب','پ','ت','ث','ج'][k]||tok=='abcdef'[k]};
 const isLet=t=>!/^[0-9۰-۹٠-٩]+$/.test(t);
 const OPTRE=new RegExp('^\\s*\\(?\\s*'+LAB+'\\s*[\\)\\.\\-–:]\\s*(.*)$'),QRE=new RegExp('^\\s*('+DGT+')\\s*[\\.\\-–\\)ـ:]\\s*(?=\\S)(.*)$'),MARK=new RegExp('(?:^|\\s)\\(?\\s*'+LAB+'\\s*[\\)\\.]\\s*','g'),
- ANSRE=/^\s*(?:پاسخ|جواب|کلید|گزینه‌?\s*ی?\s*(?:صحیح|درست))\s*[:：\-]\s*(.*)$/,TFRE=/(?:صحیح|درست|ص)\s*(?:[-–—\/،]|یا)\s*(?:غلط|نادرست|غ)/,
- TFCUT=/\(?\s*(?:صحیح|درست|ص)\s*(?:[-–—\/،]|یا)\s*(?:غلط|نادرست|غ)\s*\)?/;
+ ANSRE=/^\s*(?:پاسخ|جواب|کلید|[Aa]nswer|[Aa]ns|[Kk]ey|گزینه‌?\s*ی?\s*(?:صحیح|درست))\s*[:：\-]\s*(.*)$/,TFRE=/(?:صحیح|درست|ص)\s*(?:[-–—\/،]|یا)\s*(?:غلط|نادرست|غ)|\b[Tt](?:rue)?\s*(?:[-–—\/,]|or)\s*[Ff](?:alse)?\b/,
+ TFCUT=/\(?\s*(?:(?:صحیح|درست|ص)\s*(?:[-–—\/،]|یا)\s*(?:غلط|نادرست|غ)|\b[Tt](?:rue)?\s*(?:[-–—\/,]|or)\s*[Ff](?:alse)?\b)\s*\)?/;
+const ENHEAD=/^\s*(?:(?:part|section|exercise|task|activity|question)\s*[A-Za-z0-9]{0,3}\s*[:.\-)]?\s*|[A-Z]\s*[\).:\-]\s+)?(?:choose|circle|select|write|fill|complete|match|read|answer|underline|put|rewrite|translate|correct|look|listen|find|tick|decide|rearrange|order|change|unscramble|use|make|label|identify|mark|cross|punctuate|say|think|are the|true or false)\b.{6,}$/i;
+const enSec=L=>/true\s*(?:or|\/|-)\s*false|\bT\s*\/\s*F\b/i.test(L)?'tf':/fill|blank|complete the/i.test(L)?'blank':'';
 function inlineOpts(L,k){const ms=[...L.matchAll(MARK)];for(let s=0;s<ms.length;s++){if(!labOk(ms[s][1],k))continue;const run=[ms[s]];for(let j=s+1;j<ms.length&&labOk(ms[j][1],k+run.length);j++)run.push(ms[j]);
  if(run.length>=2)return{pre:L.slice(0,run[0].index).trim(),opts:run.map((r,i)=>L.slice(r.index+r[0].length,i+1<run.length?run[i+1].index:undefined).trim()),count:run.length}}return null}
 const BAREM=/^\s*(?:بارم|نمره)\s*[:：]\s*([0-9۰-۹٠-٩][0-9۰-۹٠-٩.٫,]*)\s*(?:نمره)?\s*$/;
 function parseBlocks(txt){
- const lines=txt.replace(/\r/g,'').replace(/\u00a0/g,' ').split('\n').map(l=>l.replace(/\s+$/,'')),numbered=lines.filter(l=>QRE.test(l)&&!l.includes('\t')).length>=2,blocks=[],pre=[];let cur=null,qn=0;
- const start=s=>{cur={stem:[s],opts:[],ans:'',tab:[]};blocks.push(cur);const io=inlineOpts(s,0);if(io){cur.stem=[io.pre];cur.opts=io.opts}};
+ const lines=txt.replace(/\r/g,'').replace(/\u00a0/g,' ').split('\n').map(l=>l.replace(/\s+$/,'')),numbered=lines.filter(l=>QRE.test(l)&&!l.includes('\t')).length>=2,blocks=[],pre=[];let cur=null,qn=0,sec='',qd='';
+ const start=s=>{cur={stem:[s],opts:[],ans:'',tab:[],hint:sec};blocks.push(cur);const io=inlineOpts(s,0);if(io){cur.stem=[io.pre];cur.opts=io.opts}};
  const peekOpt=i=>{const n=lines.slice(i+1).find(x=>x.trim()),m=n&&n.match(OPTRE);return!!(m&&labOk(m[1],cur.opts.length+1))};
  lines.forEach((L,li)=>{
   if(!L.trim()){if(!numbered)cur=null;return}
   let m;
+  if(numbered&&ENHEAD.test(L)&&!/^\s*[0-9۰-۹٠-٩]/.test(L)){sec=enSec(L);cur=null;return}
   if(cur&&cur.ans&&/^(?:\s*⟦img\d+⟧\s*)+$/.test(L)){cur.ans+=' '+L.trim();return}
   if(cur&&(m=L.match(BAREM))){const v=parseFloat(dg(m[1]).replace(/[٫,]/g,'.'));if(v>0)cur.score=v;return}
   if(cur&&(m=L.match(ANSRE))){cur.ans=m[1].trim();return}
   if(cur&&L.includes('\t')){const c=L.split('\t').map(x=>x.trim()).filter(Boolean);if(c.length>=2){cur.tab.push(c);return}}
   if(cur){const io=inlineOpts(L,cur.opts.length);if(io&&(cur.opts.length==0||!io.pre)){if(io.pre)cur.stem.push(io.pre);cur.opts.push(...io.opts);return}
-   m=L.match(OPTRE);if(m&&labOk(m[1],cur.opts.length)){const lt_=isLet(m[1]),qm=numbered&&L.match(QRE),coll=!lt_&&qm&&+dg(qm[1])==qn+1&&cur.opts.length>=2&&!peekOpt(li);
-    if((lt_?cur.opts.length<6:cur.opts.length<4)&&!coll){cur.opts.push(m[2].trim());return}}}
-  if(numbered&&(m=L.match(QRE))){qn=+dg(m[1]);start(m[2].trim());return}
+   m=L.match(OPTRE);if(m&&labOk(m[1],cur.opts.length)){const lt_=isLet(m[1]),qm=numbered&&L.match(QRE),coll=!lt_&&qm&&+dg(qm[1])==qn+1&&cur.opts.length>=2&&!peekOpt(li)&&!(cur.numOpt&&qd&&((L.match(/^\s*\(?\s*[^\s\)\.\-–:]+\s*([\)\.\-–:])/)||[])[1]!=qd));
+    if((lt_?cur.opts.length<6:cur.opts.length<4)&&!coll){if(!lt_)cur.numOpt=1;cur.opts.push(m[2].trim());return}}}
+  if(numbered&&(m=L.match(QRE))){qn=+dg(m[1]);qd=(L.match(/^\s*[0-9۰-۹٠-٩]+\s*([\.\-–\)ـ:])/)||[])[1]||'';start(m[2].trim());return}
   if(!cur){if(numbered)pre.push(L.trim());else{const q=L.match(QRE);start(q?q[2].trim():L.trim())}return}
   if(cur.opts.length)cur.opts[cur.opts.length-1]+=' '+L.trim();else cur.stem.push(L.trim())});
  return{blocks:blocks.filter(b=>b.stem.join('').trim()||b.opts.length),pre:pre.join(' ')}}
 const hasParen=t=>[...t.matchAll(/\(([^()]{1,80})\)/g)].some(m=>{const p=m[1].split(/\s*[-–—_،\/|]\s*|\s+یا\s+/).map(x=>x.trim());return p.length>=2&&p.every(x=>x&&x.length<=30)});
-function ident(b){const t=b.stem.join(' ');if(b.opts.length>=2)return'mc';if(b.tab.length>=2)return'match';if(TFRE.test(t)||/^(?:صحیح|درست|غلط|نادرست)\s*$/.test(b.ans))return'tf';if(R_DOTS().test(t))return'blank';if(hasParen(t))return'paren';return'desc'}
+function ident(b){const t=b.stem.join(' ');if(b.opts.length>=2)return'mc';if(b.tab.length>=2)return'match';if(b.hint=='tf'&&!R_DOTS().test(b.stem.join(' ')))return'tf';if(TFRE.test(t)||/^(?:صحیح|درست|غلط|نادرست)\s*$/.test(b.ans))return'tf';if(R_DOTS().test(t))return'blank';if(hasParen(t))return'paren';return'desc'}
 const MK=/^\s*[*✓✔√]\s*|\s*[*✓✔√]\s*$/g;
 function mcOk(b){let ok=b.opts.findIndex(o=>MK.test(o));MK.lastIndex=0;if(ok<0&&b.ans){const a=b.ans.trim(),m=a.match(new RegExp('^(?:گزینه\\s*)?\\(?\\s*'+LAB+'\\s*\\)?\\s*$'));if(m){for(let k=0;k<b.opts.length;k++)if(labOk(m[1],k)){ok=k;break}}if(ok<0)ok=b.opts.findIndex(o=>nzb(o.replace(MK,''))==nzb(a))}return ok}
 function matchItem(b,t){const A=[],B=[];const cl=x=>x.replace(/^[0-9۰-۹٠-٩]+\s*[\.\)\-]\s*/,'');if(b.mA){b.mA.forEach(x=>A.push(cl(x)));b.mB.forEach(x=>B.push(x.replace(/^\(\s*\)\s*|^(?:الف|ب|ج|د|ه)\s*[\.\)\-]\s*/,'')))}else b.tab.forEach(c=>{A.push(c[0].replace(/^[0-9۰-۹٠-٩]+\s*[\.\)\-]\s*/,''));if(c.length>1)B.push(c[c.length-1].replace(/^\(\s*\)\s*|^(?:الف|ب|ج|د|ه)\s*[\.\)\-]\s*/,''))});
@@ -1637,7 +1640,7 @@ function lsOpen(id){const L=LSN.find(x=>x.id==id);if(!L)return;LSC=L;$('#md').cl
 ${lsThemeUI()}
 <div id="lstk">${TBAR('lesson')}${clrBar()}</div>
 
- <div class="r"><label class="b" style="border-color:var(--ac)">📄 وارد کردن از فایل Word یا پاورپوینت<input type="file" id="ls_file" accept=".docx,.pptx" hidden></label><small style="color:var(--mu)">جدول‌ها، رنگ‌ها، کادرها و بولد حفظ می‌شود.</small></div>
+ <div class="r"><label class="b" style="border-color:var(--ac)">📄 وارد کردن از فایل Word، پاورپوینت یا PDF<input type="file" id="ls_file" accept=".docx,.pptx,.pdf" hidden></label><small style="color:var(--mu)">جدول‌ها، رنگ‌ها، کادرها و بولد حفظ می‌شود.</small></div>
  <div class="tb" style="margin:6px 0"><b style="align-self:center">کادر دور متن:</b><button data-ls="bx:note">▭ نکته</button><button data-ls="bx:know">▭ بدانید</button><button data-ls="bx:warn">▭ هشدار</button><button data-ls="bx:exm">▭ مثال</button><button data-ls="bx:plain">▭ ساده</button><button data-ls="bxdel">✕ حذف کادر</button></div>
  <div class="tb" style="margin:6px 0"><b style="align-self:center">➖ خط جداکننده:</b><button data-ls="dv:solid">━ ساده</button><button data-ls="dv:thick">▬ ضخیم</button><button data-ls="dv:dashed">┅ خط‌چین</button><button data-ls="dv:dotted">⋯ نقطه‌چین</button><button data-ls="dv:double">═ دوخطی</button><button data-ls="dv:orn">✦ تزئینی</button><input type="color" id="ls_dvc" value="#888888" title="رنگ خط"><button data-ls="dvdel">✕ حذف خط</button></div>
  <small style="color:var(--mu)">خط را همان‌جا که مکان‌نمای متن است می‌گذارد (بین دو مطلب). برای حذف روی خط کلیک کن و «حذف خط» را بزن.</small>
@@ -2542,55 +2545,123 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id=='bk_sel')
 window.__bk={fold,toks,search,build,answer,fillBlank,optScore,dbPut,dbAll,pdfPages,IDX};
 })();
 </script>
-<script id="v112stt">
+<script id="v117stt">
 (()=>{
 const LIB='https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
 const MODELS=[['Xenova/whisper-tiny.en','سریع و سبک (حدود ۴۰ مگابایت؛ دقت کمتر)'],['Xenova/whisper-base.en','متعادل (حدود ۸۰ مگابایت) — پیشنهادی'],['Xenova/whisper-small.en','دقیق‌تر (حدود ۲۵۰ مگابایت؛ کندتر)']];
-let tf=null,asr=null,asrName='',RES=[],busy=false;
-const q=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tf=null,asr=null,asrName='',busy=false,SEL=new Set(),URLS=[],LASTP='',MODEL=localStorage.ao_sm||'Xenova/whisper-base.en';
+const q=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const F=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+// ---- ذخیره‌سازی دائمی (IndexedDB جدا)
+let _db;const db=()=>_db||(_db=new Promise((ok,no)=>{const r=indexedDB.open('ao_audio',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('a',{keyPath:'id'});d.createObjectStore('r',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const tx=async(s,m,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction(s,m),o=t.objectStore(s),r=f(o);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})};
+const aPut=(s,o)=>tx(s,'readwrite',x=>x.put(o)),aAll=s=>tx(s,'readonly',x=>x.getAll()).then(v=>(v||[]).sort((a,b)=>b.t-a.t)),aDel=(s,id)=>tx(s,'readwrite',x=>x.delete(id)),aGet=(s,id)=>tx(s,'readonly',x=>x.get(id));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const mb=n=>F((n/1048576).toFixed(1));
+const dt=t=>{try{return new Date(t).toLocaleDateString('fa-IR')}catch{return''}};
 const nice=t=>{t=t.replace(/\s+/g,' ').trim();const s=t.split(/(?<=[.?!])\s+/);const o=[];for(let i=0;i<s.length;i+=3)o.push(s.slice(i,i+3).join(' '));return o.join('\n\n')};
-async function pcm(file){const ab=await file.arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();let buf;try{buf=await ac.decodeAudioData(ab)}finally{ac.close&&ac.close()}
- const oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*16000)),16000);const s=oc.createBufferSource();s.buffer=buf;s.connect(oc.destination);s.start();return (await oc.startRendering()).getChannelData(0)}
 const st=m=>{const e=q('#stt_st');if(e)e.innerHTML=m};
+// ---- صدا -> PCM
+async function pcm(blob){const ab=await blob.arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();let buf;try{buf=await ac.decodeAudioData(ab)}finally{ac.close&&ac.close()}
+ const oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*16000)),16000);const s=oc.createBufferSource();s.buffer=buf;s.connect(oc.destination);s.start();return (await oc.startRendering()).getChannelData(0)}
 async function load(name){
  if(asr&&asrName==name)return asr;
  st('در حال آماده‌سازی موتور تبدیل صوت… (بار اول به اینترنت نیاز است)');
  if(!tf){tf=await import(LIB);tf.env.allowLocalModels=false;tf.env.useBrowserCache=true;try{tf.env.backends.onnx.wasm.proxy=true}catch{}}
  const seen={};
- asr=await tf.pipeline('automatic-speech-recognition',name,{progress_callback:p=>{if(p.status=='progress'&&p.file){seen[p.file]=p.progress||0;const v=Object.values(seen);const a=v.reduce((x,y)=>x+y,0)/v.length;st(`دانلود مدل (فقط بار اول): ${F(Math.round(a))}٪`)}else if(p.status=='ready')st('مدل آماده شد')}});
+ asr=await tf.pipeline('automatic-speech-recognition',name,{progress_callback:p=>{if(p.status=='progress'&&p.file){seen[p.file]=p.progress||0;const v=Object.values(seen);st(`دانلود مدل (فقط بار اول): ${F(Math.round(v.reduce((x,y)=>x+y,0)/v.length))}٪`)}else if(p.status=='ready')st('مدل آماده شد')}});
  asrName=name;return asr}
-function out(){const o=q('#stt_out');if(!o)return;o.innerHTML=RES.map((r,i)=>`<div style="margin:8px 0"><b>🎵 ${E(r.name)}</b><textarea data-si="${i}" dir="ltr" style="width:100%;min-height:130px;font-size:15px;line-height:1.6;box-sizing:border-box">${E(r.text)}</textarea></div>`).join('')+(RES.length?`<div class="r"><button class="p" data-stt="copy">📋 کپی همه‌ی متن‌ها</button><button data-stt="txt">💾 ذخیره‌ی .txt</button><button data-stt="prm">🧠 پرامپت برداشت و خلاصه</button></div><div class="r" style="align-items:center"><button data-stt="say">🔊 خواندن متن با صدا</button><button data-stt="stop">⏹ توقف</button><label>سرعت:</label><select id="stt_rate"><option value="0.7">آهسته</option><option value="0.9" selected>معمولی</option><option value="1.1">سریع</option></select></div><small>متن‌ها قابل ویرایش‌اند؛ هر غلطی را همین‌جا درست کن، بعد کپی کن.</small>`:'')}
-const all=()=>RES.map((r,i)=>(RES.length>1?`--- فایل ${i+1}: ${r.name} ---\n`:'')+r.text.trim()).join('\n\n');
-async function run(files,name){
- if(busy)return;busy=true;const b=q('#stt_go');if(b)b.disabled=true;
- try{const a=await load(name);
-  for(let i=0;i<files.length;i++){const f=files[i];
-   st(`فایل ${F(i+1)} از ${F(files.length)}: «${E(f.name)}» — در حال خواندن صدا…`);
-   let au;try{au=await pcm(f)}catch(e){RES.push({name:f.name,text:'[این فایل خوانده نشد؛ فرمت mp3، m4a، wav یا ogg را امتحان کن]'});out();continue}
-   const sec=Math.round(au.length/16000);const t0=Date.now();
-   const tm=setInterval(()=>st(`فایل ${F(i+1)} از ${F(files.length)}: «${E(f.name)}» (${F(Math.floor(sec/60))}:${F(String(sec%60).padStart(2,'0'))} دقیقه) — در حال تبدیل به متن… ${F(Math.round((Date.now()-t0)/1000))} ثانیه گذشته`),1000);
-   try{const r=await a(au,{chunk_length_s:30,stride_length_s:5,return_timestamps:false});RES.push({name:f.name,text:nice(r.text||'')})}
-   catch(e){RES.push({name:f.name,text:'[خطا در تبدیل: '+(e.message||e)+']'})}
-   clearInterval(tm);out()}
-  st('✔ تمام شد. متن‌ها را بخوان و در صورت نیاز ویرایش کن.')}
+async function transcribe(ids){
+ if(busy)return;busy=true;
+ try{const a=await load(MODEL);
+  for(let n=0;n<ids.length;n++){const it=await aGet('a',ids[n]);if(!it)continue;
+   st(`فایل ${F(n+1)} از ${F(ids.length)}: «${E(it.name)}» — در حال خواندن صدا…`);
+   let au;try{au=await pcm(it.blob)}catch(e){it.text='[این فایل خوانده نشد؛ فرمت mp3، m4a، wav یا ogg را امتحان کن]';await aPut('a',it);continue}
+   const sec=Math.round(au.length/16000),t0=Date.now();
+   const tm=setInterval(()=>st(`فایل ${F(n+1)} از ${F(ids.length)}: «${E(it.name)}» (${F(Math.floor(sec/60))}:${F(String(sec%60).padStart(2,'0'))}) — در حال تبدیل به متن… ${F(Math.round((Date.now()-t0)/1000))} ثانیه`),1000);
+   try{const r=await a(au,{chunk_length_s:30,stride_length_s:5,return_timestamps:false});it.text=nice(r.text||'');it.model=MODEL;it.tt=Date.now()}
+   catch(e){it.text='[خطا در تبدیل: '+(e.message||e)+']'}
+   clearInterval(tm);await aPut('a',it);await view(true)}
+  st('✔ تمام شد و متن‌ها ذخیره شد.')}
  catch(e){st('⚠ موتور تبدیل لود نشد. اینترنت را بررسی کن (بار اول لازم است) و دوباره بزن. '+E(e.message||e))}
- busy=false;if(b)b.disabled=false}
-function open(){RES=[];showM(`<h3>🎧 صوت انگلیسی ← متن</h3>
-<small>یک یا چند فایل صوتی (mp3، m4a، wav، ogg…) انتخاب کن. صدا روی همین دستگاه تبدیل می‌شود و جایی ارسال نمی‌شود. بار اول مدل دانلود می‌شود و بعد از آن بدون اینترنت هم کار می‌کند. فقط زبان انگلیسی.</small>
-<div class="r"><label>کیفیت:</label><select id="stt_m">${MODELS.map((m,i)=>`<option value="${m[0]}" ${i==1?'selected':''}>${m[1]}</option>`).join('')}</select></div>
-<div class="r"><label class="b">🎵 انتخاب فایل‌های صوتی<input type="file" id="stt_f" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,video/mp4" hidden></label><button class="p" id="stt_go">▶ شروع تبدیل</button></div>
-<div id="stt_fl"><small>فایلی انتخاب نشده</small></div><div id="stt_st" style="margin:6px 0;font-weight:bold"></div><div id="stt_out"></div><button data-x="cl">بستن</button>`)}
-document.addEventListener('change',e=>{if(e.target.id=='stt_f'){const n=e.target.files.length;q('#stt_fl').innerHTML=n?[...e.target.files].map(f=>`<div><small>• ${E(f.name)} (${F((f.size/1048576).toFixed(1))} مگابایت)</small></div>`).join(''):'<small>فایلی انتخاب نشده</small>'}});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-stt],#stt_go');if(!b)return;
- if(b.id=='stt_go'){const fs=[...(q('#stt_f').files||[])];if(!fs.length)return toast('اول فایل صوتی را انتخاب کن');RES=[];out();return run(fs,q('#stt_m').value)}
- const k=b.dataset.stt;if(k=='open')return open();
- document.querySelectorAll('#stt_out textarea').forEach(t=>{RES[+t.dataset.si].text=t.value});
- if(k=='copy'){navigator.clipboard.writeText(all()).then(()=>toast('کپی شد'),()=>toast('کپی نشد'))}
- else if(k=='txt'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([all()],{type:'text/plain;charset=utf-8'}));a.download='transcript.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
- else if(k=='stop'){speechSynthesis.cancel()}
- else if(k=='say'){if(!window.speechSynthesis)return toast('مرورگر خواندن متن را پشتیبانی نمی‌کند');speechSynthesis.cancel();const r=+(q('#stt_rate')||{value:.9}).value;all().split(/\n+/).filter(x=>x.trim()&&!/^--- /.test(x)).forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='en-US';u.rate=r;speechSynthesis.speak(u)});toast('در حال خواندن…')}
- else if(k=='prm'){const p=`Below are automatic transcripts of ${RES.length} English listening audio file(s). They may contain small recognition errors.\n\n1) Combine them and write ONE clean corrected transcript (fix obvious errors, keep the meaning).\n2) Give a short summary of the main ideas in simple English, then the same summary in Persian (فارسی).\n3) List the 10 most important vocabulary words with Persian meanings.\n4) Write 5 comprehension questions (mix of true/false and multiple-choice) with answers.\n\n${all()}`;navigator.clipboard.writeText(p).then(()=>toast('پرامپت کپی شد؛ در چت بچسبان'),()=>toast('کپی نشد'))}});
+ busy=false}
+// ---- پرامپت‌ها
+const PM=[['full','خلاصه‌ی کامل (شامل همه‌ی موارد متن)'],['clean','متن تمیز و اصلاح‌شده'],['study','لغت‌ها + سؤال درک مطلب']];
+function mkPrompt(items,mode){
+ const body=items.map((x,i)=>`### File ${i+1}: ${x.name}\n${(x.text||'').trim()}`).join('\n\n');
+ const head=`Below are automatic transcripts of ${items.length} English audio file(s). They may contain small speech-recognition errors; fix obvious ones from context.\n\n`;
+ if(mode=='clean')return head+`TASK: Rewrite each transcript as a clean, correctly punctuated and paragraphed text. Keep EVERYTHING that was said — do not shorten, do not omit anything. Keep the files separate with their headings.\n\n`+body;
+ if(mode=='study')return head+`TASK:\n1) For each file list ALL important vocabulary and expressions (with simple English meaning and Persian meaning).\n2) Write comprehension questions that cover EVERY part of the text (mix of true/false, multiple-choice with 4 options, and short-answer), each with the correct answer.\n3) At the end, tell me which parts of the text are NOT covered by any question (should be none).\n\n`+body;
+ return head+`TASK: Write a COMPLETE, point-by-point summary that covers EVERY item in the text(s).\nRules:\n- Do NOT skip, merge away or generalize any fact, name, number, date, place, example, reason, instruction, opinion or question that appears. If it was said, it must appear in the summary (short is fine, missing is not).\n- Keep the original order. Use a heading for each file and numbered points inside it.\n- After the summary add a "Checklist" section listing every number, name, date and place that appears in the text, then one line confirming that nothing was omitted (if you are unsure about any part, say which part).\n- Write the summary in simple English first, then give a full Persian translation (فارسی) of the same summary.\n\n`+body}
+// ---- نمایش
+let scrollKeep=0;
+async function view(keep){
+ const box=q('#md .box');if(!box||!q('#stt_root'))return;scrollKeep=box.scrollTop;
+ URLS.forEach(u=>URL.revokeObjectURL(u));URLS=[];
+ const OPEN=new Set([...document.querySelectorAll('#stt_root details[open]')].map(d=>d.dataset.id).filter(Boolean));const A=await aAll('a'),R=await aAll('r');
+ const list=A.length?A.map(it=>{const u=URL.createObjectURL(it.blob);URLS.push(u);const has=!!(it.text&&!/^\[(?:این|خطا)/.test(it.text));
+  return `<details class="sc" data-id="${it.id}" ${OPEN.has(it.id)?'open':''} style="margin:6px 0;border:1px solid var(--ln);border-radius:10px;padding:6px 8px"><summary><label style="cursor:pointer"><input type="checkbox" data-ssel="${it.id}" ${SEL.has(it.id)?'checked':''}></label> <b>🎵 ${E(it.name)}</b> <small>(${mb(it.size)} مگابایت · ${dt(it.t)}) ${has?'✔ متن دارد':'⏳ بدون متن'}</small> <button data-st="del" data-id="${it.id}" style="float:left">🗑 حذف</button></summary>
+  <audio controls preload="none" src="${u}" style="width:100%;margin:6px 0"></audio>
+  <div class="r"><button class="p" data-st="tr" data-id="${it.id}">${it.text?'🔁 تبدیل دوباره':'▶ تبدیل به متن'}</button><button data-st="rn" data-id="${it.id}">✏ نام</button><button data-st="ctx" data-id="${it.id}">🧹 پاک‌کردن فقط متن</button><button data-st="del" data-id="${it.id}">🗑 حذف فایل و متن</button></div>
+  <textarea data-stx="${it.id}" dir="ltr" placeholder="متن اینجا ظاهر می‌شود؛ می‌توانی خودت هم بنویسی یا ویرایش کنی" style="width:100%;min-height:150px;font-size:15px;line-height:1.6;box-sizing:border-box">${E(it.text||'')}</textarea>
+  <div class="r" style="align-items:center"><button data-st="cp" data-id="${it.id}">📋 کپی</button><button data-st="tx" data-id="${it.id}">💾 .txt</button><button data-st="say" data-id="${it.id}">🔊 خواندن</button><button data-st="stop">⏹</button></div></details>`}).join(''):'<div class="em">هنوز فایلی ذخیره نشده. با دکمه‌ی «افزودن فایل صوتی» شروع کن.</div>';
+ const res=R.length?R.map(r=>`<details class="sc" style="margin:6px 0;border:1px solid var(--ln);border-radius:10px;padding:6px 8px"><summary><b>📝 ${E(r.title||'بدون عنوان')}</b> <small>(${dt(r.t)})</small> <button data-st="rdel" data-id="${r.id}" style="float:left">🗑 حذف</button></summary><textarea data-srx="${r.id}" style="width:100%;min-height:200px;font-size:15px;line-height:1.7;box-sizing:border-box">${E(r.text)}</textarea><div class="r"><button data-st="rcp" data-id="${r.id}">📋 کپی</button><button data-st="rtx" data-id="${r.id}">💾 .txt</button><button data-st="rdel" data-id="${r.id}">🗑 حذف</button></div></details>`).join(''):'<div class="em">هنوز نتیجه‌ای ذخیره نشده.</div>';
+ q('#stt_root').innerHTML=`<div class="r" style="align-items:center"><label>کیفیت تبدیل:</label><select id="stt_m">${MODELS.map(m=>`<option value="${m[0]}" ${m[0]==MODEL?'selected':''}>${m[1]}</option>`).join('')}</select></div>
+ <div class="r"><label class="b" style="border-color:var(--ac)">➕ افزودن فایل صوتی<input type="file" id="stt_f" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,video/mp4" hidden></label>${A.some(x=>!x.text)?'<button class="p" data-st="trall">▶ تبدیل همه‌ی فایل‌های بدون متن</button>':''}</div>
+ <div id="stt_st" style="margin:6px 0;font-weight:bold">${q('#stt_st')?q('#stt_st').innerHTML:''}</div>
+ <h4 style="margin:10px 0 4px">📚 فایل‌ها و متن‌های ذخیره‌شده (${F(A.length)})</h4>${list}
+ <div style="margin:10px 0;padding:8px 10px;border:2px solid #6d28d9;border-radius:10px"><b>🧠 خلاصه / پرامپت برای هوش مصنوعی</b>
+  <div class="r" style="align-items:center"><label>نوع:</label><select id="stt_pm">${PM.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select><small>(فایل‌های تیک‌خورده؛ اگر هیچ‌کدام تیک نخورده باشد همه‌ی فایل‌های دارای متن)</small></div>
+  <div class="r"><button class="p" data-st="prm" style="background:#6d28d9">📋 ساخت و کپی پرامپت</button><button data-st="all">☑ انتخاب همه</button><button data-st="none">☐ هیچ‌کدام</button><button data-st="delsel">🗑 حذف تیک‌خورده‌ها</button></div>
+  <div id="stt_pv"></div>
+  <hr><b>🤖 جواب هوش مصنوعی را اینجا بچسبان و ذخیره کن</b>
+  <input id="stt_rt" placeholder="عنوان (مثلاً: خلاصه‌ی فایل‌های درس ۳)" style="width:100%;box-sizing:border-box;margin:4px 0">
+  <textarea id="stt_ra" placeholder="جواب چت را اینجا بچسبان…" style="width:100%;min-height:150px;box-sizing:border-box"></textarea>
+  <div class="r"><button class="p" data-st="rsave">💾 ذخیره‌ی نتیجه</button></div></div>
+ <h4 style="margin:10px 0 4px">📝 نتیجه‌های ذخیره‌شده (${F(R.length)})</h4>${res}`;
+ box.scrollTop=scrollKeep;
+ if(navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(e=>{const el=q('#stt_cap');if(el)el.textContent='فضای استفاده‌شده‌ی برنامه: '+mb(e.usage||0)+' مگابایت'})}}
+async function open(){
+ showM(`<h3>🎧 صوت انگلیسی ← متن</h3><small>فایل‌های صوتی و متن‌ها و نتیجه‌ها در همین برنامه ذخیره می‌شوند (حتی بعد از بستن). صدا روی همین دستگاه تبدیل می‌شود و جایی ارسال نمی‌شود. بار اول مدل دانلود می‌شود. فقط انگلیسی. <span id="stt_cap"></span></small><div id="stt_root"></div><button data-x="cl">بستن</button>`);
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+ await view()}
+// ---- رویدادها
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id=='stt_f'){const fs=[...t.files];if(!fs.length)return;let n=0;for(const f of fs){try{await aPut('a',{id:uid(),name:f.name,type:f.type,size:f.size,blob:f,text:'',t:Date.now()});n++}catch(err){toast('ذخیره نشد: '+f.name+' (فضای دستگاه پر است؟)')}}
+  t.value='';await view();st(`✔ ${F(n)} فایل ذخیره شد. برای تبدیل به متن، «تبدیل به متن» را بزن.`)}
+ else if(t.id=='stt_m'){MODEL=t.value;try{localStorage.ao_sm=MODEL}catch{}}
+ else if(t.dataset&&t.dataset.ssel){t.checked?SEL.add(t.dataset.ssel):SEL.delete(t.dataset.ssel)}});
+const tmr={};
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.stx){clearTimeout(tmr[t.dataset.stx]);tmr[t.dataset.stx]=setTimeout(async()=>{const it=await aGet('a',t.dataset.stx);if(it){it.text=t.value;await aPut('a',it)}},500)}
+ else if(t.dataset&&t.dataset.srx){clearTimeout(tmr[t.dataset.srx]);tmr[t.dataset.srx]=setTimeout(async()=>{const it=await aGet('r',t.dataset.srx);if(it){it.text=t.value;await aPut('r',it)}},500)}});
+const dl=(name,txt)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+const cp=(t,m)=>navigator.clipboard.writeText(t).then(()=>toast(m||'کپی شد'),()=>toast('کپی نشد'));
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-st],[data-stt=open]');if(!b)return;if(b.closest('summary'))e.preventDefault();
+ if(b.dataset.stt=='open')return open();
+ const k=b.dataset.st,id=b.dataset.id;
+ if(k=='tr'){return transcribe([id])}
+ if(k=='trall'){const A=await aAll('a');return transcribe(A.filter(x=>!x.text).map(x=>x.id))}
+ if(k=='del'){if(confirm('این فایل صوتی و متنش حذف شود؟')){await aDel('a',id);SEL.delete(id);view()}return}
+ if(k=='rn'){const it=await aGet('a',id),n=prompt('نام جدید:',it.name);if(n){it.name=n;await aPut('a',it);view()}return}
+ if(k=='ctx'){if(confirm('فقط متن این فایل پاک شود؟ (فایل صوتی می‌ماند)')){const it=await aGet('a',id);it.text='';await aPut('a',it);view()}return}
+ if(k=='delsel'){const ids=[...SEL];if(!ids.length)return toast('اول فایل‌ها را تیک بزن');if(confirm(ids.length+' فایل (با متنشان) حذف شود؟')){for(const i of ids)await aDel('a',i);SEL.clear();view()}return}
+ if(k=='cp'){const it=await aGet('a',id);return cp(it.text||'')}
+ if(k=='tx'){const it=await aGet('a',id);return dl((it.name||'audio').replace(/\.[^.]+$/,'')+'.txt',it.text||'')}
+ if(k=='say'){if(!window.speechSynthesis)return toast('مرورگر خواندن متن را پشتیبانی نمی‌کند');const it=await aGet('a',id);speechSynthesis.cancel();(it.text||'').split(/\n+/).filter(x=>x.trim()).forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)});return toast('در حال خواندن…')}
+ if(k=='stop'){speechSynthesis.cancel();return}
+ if(k=='all'){(await aAll('a')).forEach(x=>SEL.add(x.id));return view()}
+ if(k=='none'){SEL.clear();return view()}
+ if(k=='prm'){const A=(await aAll('a')).filter(x=>x.text&&!/^\[(?:این|خطا)/.test(x.text));let it=A.filter(x=>SEL.has(x.id));if(!it.length)it=A;if(!it.length)return toast('اول فایل را به متن تبدیل کن');
+  const p=mkPrompt(it.reverse(),q('#stt_pm').value);LASTP=p;cp(p,'پرامپت کپی شد؛ در ChatGPT / Claude / Gemini / DeepSeek بچسبان');
+  q('#stt_pv').innerHTML=`<small>${F(it.length)} فایل در پرامپت است. جواب چت را در کادر پایین بچسبان و ذخیره کن.</small> <div class="r"><button data-st="pcp">📋 کپی دوباره</button><button data-st="pgo" data-u="https://claude.ai/new">↗ Claude</button><button data-st="pgo" data-u="https://chatgpt.com/">↗ ChatGPT</button><button data-st="pgo" data-u="https://gemini.google.com/app">↗ Gemini</button><button data-st="pgo" data-u="https://chat.deepseek.com/">↗ DeepSeek</button></div>`;
+  if(!q('#stt_rt').value)q('#stt_rt').value=(PM.find(m=>m[0]==q('#stt_pm').value)||[])[1]+' — '+it.map(x=>x.name.replace(/\.[^.]+$/,'')).join('، ').slice(0,80);return}
+ if(k=='pcp')return cp(LASTP);
+ if(k=='pgo')return void window.open(b.dataset.u,'_blank');
+ if(k=='rsave'){const t=q('#stt_ra').value.trim();if(!t)return toast('اول جواب هوش مصنوعی را بچسبان');await aPut('r',{id:uid(),title:q('#stt_rt').value.trim()||'نتیجه',text:t,t:Date.now()});toast('ذخیره شد');q('#stt_ra').value='';q('#stt_rt').value='';return view()}
+ if(k=='rcp'){const r=await aGet('r',id);return cp(r.text)}
+ if(k=='rtx'){const r=await aGet('r',id);return dl((r.title||'result')+'.txt',r.text)}
+ if(k=='rdel'){if(confirm('این نتیجه حذف شود؟')){await aDel('r',id);view()}return}});
 const o=window.mExams;window.mExams=function(){o.apply(this,arguments);const cl=document.querySelector('#md .box > [data-x=cl]');if(cl&&!document.querySelector('[data-stt=open]')){const d=document.createElement('div');d.className='r';d.innerHTML='<button data-stt="open">🎧 صوت انگلیسی ← متن</button>';cl.before(d)}};
 })();
 </script>
@@ -2635,7 +2706,8 @@ window.visualViewport&&visualViewport.addEventListener('resize',place);
 <script id="v115ls">
 (()=>{
 const st=document.createElement('style');st.textContent=`
-#md.ls .box.lsg>#lshd{position:sticky;top:-14px;z-index:8;background:var(--cd);padding:4px 0}
+#md.ls .box.lsg>#lshd{position:sticky;top:-14px;z-index:9;background:var(--cd);padding:4px 0 6px;border-bottom:1px solid var(--ln)}
+#md.ls .box.lsg #lstk{top:calc(var(--lshh,58px) - 14px)!important;z-index:8}
 #lsside{background:var(--cd)}
 #lsside .lsh{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin-bottom:4px}
 #lsside .lsh button{display:none}
@@ -2644,7 +2716,7 @@ const st=document.createElement('style');st.textContent=`
  #md.ls .box.lsg{display:grid;grid-template-columns:minmax(0,1fr) 330px;column-gap:12px;align-items:start;grid-auto-rows:min-content}
  #md.ls .box.lsg>#lshd{grid-column:1/-1}
  #md.ls .box.lsg>#lsmain{grid-column:1;min-width:0}
- #md.ls .box.lsg>#lsside{grid-column:2;grid-row:2;position:sticky;top:44px;max-height:calc(100vh - 70px);overflow:auto;border:1px solid var(--ln);border-radius:12px;padding:8px}
+ #md.ls .box.lsg>#lsside{grid-column:2;grid-row:2;position:sticky;top:calc(var(--lshh,58px) - 6px);max-height:calc(100vh - var(--lshh,58px) - 24px);overflow:auto;border:1px solid var(--ln);border-radius:12px;padding:8px}
  #md.ls .box.lsg #lsmain .ed{min-height:62vh}
 }
 @media (max-width:699.98px){
@@ -2672,6 +2744,7 @@ function enhance(){
  main.appendChild(tk);
  for(const k of [...box.children]){if(k===hd||k===main||k===side)continue;if(k===ed||k===bgs||k===foot)main.appendChild(k);else side.appendChild(k)}
  // keep order inside main: toolbar, editor, footer
+ const mh=()=>box.style.setProperty('--lshh',hd.offsetHeight+'px');mh();setTimeout(mh,300);window.addEventListener('resize',mh);new ResizeObserver(mh).observe(hd);
  const b=document.createElement('button');b.type='button';b.id='lstog';b.dataset.lsg='t';b.textContent='🛠 ابزارها';box.appendChild(b)}
 const ob=new MutationObserver(()=>{try{enhance()}catch(e){console.error(e)}});
 ob.observe(document.getElementById('md'),{childList:true,subtree:false});
@@ -2679,6 +2752,42 @@ document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest(
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lsg]');const box=document.querySelector('#md .box.lsg');if(!box)return;
  if(b){box.classList.toggle('sh',b.dataset.lsg=='t'?!box.classList.contains('sh'):false);return}
  if(box.classList.contains('sh')&&innerWidth<700&&e.target.closest('#ls_h'))box.classList.remove('sh')});
+})();
+</script>
+<script id="v118pdf">
+(()=>{
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const lat=s=>(s.match(/[A-Za-z]/g)||[]).length>(s.match(/[؀-ۿ]/g)||[]).length;
+async function pdfHtml(file,asImg){
+ const P=await loadPdfJs(),doc=await P.getDocument({data:await file.arrayBuffer()}).promise,out=[];
+ for(let n=1;n<=doc.numPages;n++){
+  toast(`در حال خواندن صفحه ${fa?fa(n):n} از ${fa?fa(doc.numPages):doc.numPages}…`);
+  const pg=await doc.getPage(n);
+  const tc=await pg.getTextContent();
+  const its=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0,h:i.height||10}));
+  if(asImg||its.length<5){ // عکس صفحه (برای حفظ جدول/شکل، یا PDF اسکن‌شده)
+   const vp=pg.getViewport({scale:1.6}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+   await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+   out.push(`<p><img src="${cv.toDataURL('image/jpeg',.82)}" style="width:100%;max-width:100%"></p>`);continue}
+  its.sort((a,b)=>b.y-a.y);const lines=[];let cur=null;
+  for(const i of its){if(cur&&Math.abs(cur.y-i.y)<4)cur.a.push(i);else{cur={y:i.y,a:[i]};lines.push(cur)}}
+  const txt=lines.map(l=>{const L=lat(l.a.map(i=>i.s).join(' '));const a=l.a.sort((p,q)=>L?p.x-q.x:q.x-p.x);let o='';
+   a.forEach((i,k)=>{if(k){const pv=a[k-1],gap=L?i.x-(pv.x+pv.w):pv.x-(i.x+i.w);o+=gap<0.2*(pv.h||10)?'':' '}o+=i.s});o=o.normalize('NFKC');return L?o:o.replace(/[()]/g,c=>c=='('?')':'(')}).filter(x=>x.trim());
+  let para='';const ps=[];
+  txt.forEach(t=>{if(para&&(/[.:؟?!؛]$/.test(para)||para.length<25||/^\s*([0-9۰-۹]+\s*[-.)]|[A-Da-d]\s*[).]|[•\-–])/.test(t))){ps.push(para);para=t}else para=para?para+' '+t:t});
+  if(para)ps.push(para);
+  out.push(ps.map(p=>`<p dir="auto">${esc(p)}</p>`).join(''));
+  if(n<doc.numPages)out.push('<hr>')}
+ return out.join('')}
+document.addEventListener('change',async e=>{const f=e.target;if(!f||f.id!='ls_file')return;const file=f.files&&f.files[0];
+ if(!file||!/\.pdf$/i.test(file.name))return;
+ e.stopImmediatePropagation();f.value='';
+ const asImg=!confirm('PDF به چه شکلی وارد شود؟\n\nOK = متن قابل ویرایش (جدول و شکل حفظ نمی‌شود)\nCancel = هر صفحه به صورت عکس (ظاهر دقیقاً مثل PDF، ولی متن قابل ویرایش نیست)');
+ try{const h=await pdfHtml(file,asImg),ed=$('#ls_h');if(!ed||!h)return toast('متنی در فایل پیدا نشد');
+  const empty=!ed.textContent.trim()&&!ed.querySelector('img,table');
+  if(empty){ed.innerHTML=h}else{ed.focus();const sel=getSelection();if(lastR&&ed.contains(lastR.startContainer)){sel.removeAllRanges();sel.addRange(lastR)}else{const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r)}lsIns(h)}
+  lsFixW(ed);const t=$('#ls_t');if(t&&!t.value.trim())t.value=file.name.replace(/\.pdf$/i,'');lsSave(true);toast('PDF وارد شد')}
+ catch(err){console.error(err);toast('PDF خوانده نشد؛ اینترنت را بررسی کن (بار اول لازم است) یا فایل را دوباره امتحان کن')}},true);
 })();
 </script>
 </body></html>
