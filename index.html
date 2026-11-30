@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۷</div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۸</div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -2858,7 +2858,18 @@ function curPx(sel){let n=sel.getRangeAt(0).startContainer;if(n.nodeType==3&&sel
 function cleanup(ed){ed.querySelectorAll('span[data-r]').forEach(sp=>{if(!sp.style.fontSize)sp.removeAttribute('data-r')});
  ed.querySelectorAll('span').forEach(sp=>{if(!sp.attributes.length||(sp.attributes.length==1&&sp.hasAttribute('style')&&!sp.getAttribute('style').trim()))sp.replaceWith(...sp.childNodes)})}
 // target: 0 = برگرداندن؛ {px:عدد} = اندازه‌ی نهایی به پیکسل
-function apply(target){const o=selR();if(!o)return;const{ed,sel}=o,edPx=px(ed);
+const tl=(ed,node,off)=>{const r=document.createRange();r.selectNodeContents(ed);r.setEnd(node,off);return r.toString().length};
+function getOff(ed,rg){return[tl(ed,rg.startContainer,rg.startOffset),tl(ed,rg.endContainer,rg.endOffset)]}
+function setOff(ed,o){const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let n,pos=0,a=null,b=null;
+ while(n=w.nextNode()){const L=n.length;if(a===null&&o[0]<=pos+L)a=[n,o[0]-pos];if(o[1]<=pos+L){b=[n,o[1]-pos];break}pos+=L}
+ if(!a||!b)return;const r=document.createRange();r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]);const s=getSelection();s.removeAllRanges();s.addRange(r);try{lastR=r.cloneRange()}catch{}}
+function showCur(){const ed=document.getElementById('ls_h'),sl=document.getElementById('lsz2');if(!ed||!sl)return;const sel=getSelection();if(!sel.rangeCount||!ed.contains(sel.anchorNode))return;
+ const v=Math.round(curPx(sel)/(px(ed)/base()));let op=[...sl.options].find(o=>+o.value===v&&!o.dataset.tmp);
+ sl.querySelectorAll('option[data-tmp]').forEach(o=>o.remove());
+ if(!op){op=document.createElement('option');op.value=v;op.dataset.tmp=1;op.textContent=String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);sl.appendChild(op)}sl.value=op.value}
+document.addEventListener('selectionchange',()=>{if(document.activeElement&&document.activeElement.id=='lsz2')return;showCur()});
+document.addEventListener('pointerdown',e=>{if(e.target&&e.target.id=='lsz2')e.stopPropagation()},true);
+function apply(target){const o=selR();if(!o)return;const{ed,sel}=o,edPx=px(ed),off=getOff(ed,sel.getRangeAt(0));
  document.execCommand('fontSize',false,'7');
  const fs=[...ed.querySelectorAll('font[size="7"]')];
  fs.forEach(f=>{const sp=document.createElement('span');while(f.firstChild)sp.appendChild(f.firstChild);f.replaceWith(sp);
@@ -2866,7 +2877,7 @@ function apply(target){const o=selR();if(!o)return;const{ed,sel}=o,edPx=px(ed);
   if(target===0){sp.removeAttribute('data-r');return}
   const par=px(sp.parentElement||ed);sp.setAttribute('data-r',Math.round(target.px/edPx*1000)/1000);sp.style.fontSize=Math.round(target.px/par*1000)/1000+'em'});
  if(target===0)ed.querySelectorAll('span[data-r]').forEach(sp=>{try{if(sel.containsNode(sp,true)){sp.removeAttribute('data-r');sp.style.removeProperty('font-size')}}catch{}});
- cleanup(ed);ed.dispatchEvent(new Event('input',{bubbles:true}));try{lsSave(true)}catch{}}
+ cleanup(ed);setOff(ed,off);ed.focus();showCur();ed.dispatchEvent(new Event('input',{bubbles:true}));try{lsSave(true)}catch{}}
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('button[data-sz]'))e.preventDefault()},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-sz]');if(!b)return;e.preventDefault();
  const k=b.dataset.sz;if(k=='0')return apply(0);const o=selR();if(!o)return;const c=curPx(o.sel),u=px(o.ed)/base();
