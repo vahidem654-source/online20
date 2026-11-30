@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۱</div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۳</div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -1626,7 +1626,7 @@ function vLs(){if(!window.LSN)return'<div class="em">⏳ در حال بارگذ�
 function lsOpen(id){const L=LSN.find(x=>x.id==id);if(!L)return;LSC=L;$('#md').classList.add('ls');const hl=HDLS();
  showM(`<div class="r" style="align-items:center"><input id="ls_t" value="${esc(L.title)}" placeholder="عنوان درسنامه" style="flex:1;font-weight:700"><button data-ls="close">✕ بستن</button></div>
 <details class="sc" style="margin:6px 0"><summary><b>⚙ تنظیمات صفحه و درسنامه</b></summary>
- <div class="r" style="align-items:center"><label>فونت:</label><select id="ls_f">${FONTS.map(f=>`<option ${L.pf==f?'selected':''}>${f}</option>`).join('')}</select><label>اندازه:</label><select id="ls_z">${[11,12,13,14,15,16,18,20].map(v=>`<option value="${v}" ${(L.fs||14)==v?'selected':''}>${fa(v)}</option>`).join('')}</select></div>
+ <div class="r" style="align-items:center"><label>فونت:</label><select id="ls_f">${FONTS.map(f=>`<option ${L.pf==f?'selected':''}>${f}</option>`).join('')}</select><label>اندازه:</label><select id="ls_z">${[11,12,13,14,15,16,18,20].map(v=>`<option value="${v}" ${(L.fs||14)==v?'selected':''}>${fa(v)}</option>`).join('')}</select></div><small style="color:var(--mu)">فونت و اندازه‌ی بالا برای <b>کل درسنامه</b> است. برای فقط متن انتخاب‌شده، متن را انتخاب کن و «🔤 فونت» را در نوار بالای نوشته بزن.</small>
  <div class="r" style="align-items:center"><label><input type="checkbox" id="ls_pf" ${L.pfr?'checked':''}> کادر دور کل صفحه</label><label><input type="checkbox" id="ls_st" ${L.showt!==false?'checked':''}> عنوان بالای صفحه چاپ شود</label></div>
  <div class="r" style="align-items:center"><label>شماره‌ی صفحه:</label><select id="ls_pn"><option value="" ${LSPN(L)==''?'selected':''}>ندارد</option><option value="n" ${LSPN(L)=='n'?'selected':''}>فقط شماره</option><option value="nt" ${LSPN(L)=='nt'?'selected':''}>صفحه ۱ از ۳</option></select></div>
  <div class="r">${hzBox()}</div><div class="r" style="align-items:center"><label>اندازه‌ی کاغذ:</label><select id="ls_ps">${Object.entries(LSPS).map(([k,v])=>`<option value="${k}" ${(L.ps||'A4')==k?'selected':''}>${v[0]}</option>`).join('')}</select><label>جهت:</label><select id="ls_ori"><option value="p" ${L.ori!='l'?'selected':''}>عمودی</option><option value="l" ${L.ori=='l'?'selected':''}>افقی</option></select></div>
@@ -2606,7 +2606,7 @@ async function view(keep){
   <div class="r"><button class="p" data-st="tr" data-id="${it.id}">${it.text?'🔁 تبدیل دوباره':'▶ تبدیل به متن'}</button><button data-st="rn" data-id="${it.id}">✏ نام</button><button data-st="ctx" data-id="${it.id}">🧹 پاک‌کردن فقط متن</button><button data-st="del" data-id="${it.id}">🗑 حذف فایل و متن</button></div>
   <textarea data-stx="${it.id}" dir="ltr" placeholder="متن اینجا ظاهر می‌شود؛ می‌توانی خودت هم بنویسی یا ویرایش کنی" style="width:100%;min-height:150px;font-size:15px;line-height:1.6;box-sizing:border-box">${E(it.text||'')}</textarea>
   <div class="r" style="align-items:center"><button data-st="cp" data-id="${it.id}">📋 کپی</button><button data-st="tx" data-id="${it.id}">💾 .txt</button><button data-st="say" data-id="${it.id}">🔊 خواندن</button><button data-st="stop">⏹</button></div></details>`}).join(''):'<div class="em">هنوز فایلی ذخیره نشده. با دکمه‌ی «افزودن فایل صوتی» شروع کن.</div>';
- const res=R.length?R.map(r=>`<details class="sc" style="margin:6px 0;border:1px solid var(--ln);border-radius:10px;padding:6px 8px"><summary><b>📝 ${E(r.title||'بدون عنوان')}</b> <small>(${dt(r.t)})</small> <button data-st="rdel" data-id="${r.id}" style="float:left">🗑 حذف</button></summary><textarea data-srx="${r.id}" style="width:100%;min-height:200px;font-size:15px;line-height:1.7;box-sizing:border-box">${E(r.text)}</textarea><div class="r"><button data-st="rsay">🔊 خواندن</button><button data-st="stop">⏹ توقف</button><button data-st="rcp" data-id="${r.id}">📋 کپی</button><button data-st="rtx" data-id="${r.id}">💾 .txt</button><button data-st="rdel" data-id="${r.id}">🗑 حذف</button></div></details>`).join(''):'<div class="em">هنوز نتیجه‌ای ذخیره نشده.</div>';
+ const res=R.length?R.map(r=>`<details class="sc" style="margin:6px 0;border:1px solid var(--ln);border-radius:10px;padding:6px 8px"><summary><b>📝 ${E(r.title||'بدون عنوان')}</b> <small>(${dt(r.t)})</small> <button data-st="rdel" data-id="${r.id}" style="float:left">🗑 حذف</button></summary><textarea data-srx="${r.id}" style="width:100%;min-height:200px;font-size:15px;line-height:1.7;box-sizing:border-box">${E(r.text)}</textarea><div class="r"><button data-st="rsay">🔊 خواندن</button><button data-st="rrec">🎙 ضبط به فایل صوتی</button><button data-st="stop">⏹ توقف</button><button data-st="rcp" data-id="${r.id}">📋 کپی</button><button data-st="rtx" data-id="${r.id}">💾 .txt</button><button data-st="rdel" data-id="${r.id}">🗑 حذف</button></div></details>`).join(''):'<div class="em">هنوز نتیجه‌ای ذخیره نشده.</div>';
  q('#stt_root').innerHTML=`<div class="r" style="align-items:center"><label>کیفیت تبدیل:</label><select id="stt_m">${MODELS.map(m=>`<option value="${m[0]}" ${m[0]==MODEL?'selected':''}>${m[1]}</option>`).join('')}</select></div>
  <div class="r"><label class="b" style="border-color:var(--ac)">➕ افزودن فایل صوتی<input type="file" id="stt_f" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,video/mp4" hidden></label>${A.some(x=>!x.text)?'<button class="p" data-st="trall">▶ تبدیل همه‌ی فایل‌های بدون متن</button>':''}</div>
  <div id="stt_st" style="display:${q('#stt_st')&&q('#stt_st').innerHTML?'block':'none'}">${q('#stt_st')?q('#stt_st').innerHTML:''}</div>
@@ -2618,7 +2618,7 @@ async function view(keep){
   <hr><b>🤖 جواب هوش مصنوعی را اینجا بچسبان و ذخیره کن</b>
   <input id="stt_rt" placeholder="عنوان (مثلاً: خلاصه‌ی فایل‌های درس ۳)" style="width:100%;box-sizing:border-box;margin:4px 0">
   <textarea id="stt_ra" placeholder="جواب چت را اینجا بچسبان…" style="width:100%;min-height:150px;box-sizing:border-box"></textarea>
-  <div class="r"><button class="p" data-st="rsave">💾 ذخیره‌ی نتیجه</button><button data-st="rasay">🔊 خواندن</button><button data-st="stop">⏹ توقف</button></div></div>
+  <div class="r"><button class="p" data-st="rsave">💾 ذخیره‌ی نتیجه</button><button data-st="rasay">🔊 خواندن</button><button data-st="rarec">🎙 ضبط به فایل صوتی</button><button data-st="stop">⏹ توقف</button></div></div>
  <h4 style="margin:10px 0 4px">📝 نتیجه‌های ذخیره‌شده (${F(R.length)})</h4>${res}`;
  box.scrollTop=scrollKeep;
  if(navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(e=>{const el=q('#stt_cap');if(el)el.textContent='فضای استفاده‌شده‌ی برنامه: '+mb(e.usage||0)+' مگابایت'})}}
@@ -2710,6 +2710,7 @@ const st=document.createElement('style');st.textContent=`
 #md.ls .box.lsg>#lshd{position:sticky;top:-14px;z-index:9;background:var(--cd);padding:4px 0 6px;border-bottom:1px solid var(--ln)}
 #md.ls .box.lsg #lstk{top:calc(var(--lshh,58px) - 14px)!important;z-index:8}
 #lsside{background:var(--cd)}
+@media (min-width:700px){#lsside{padding-left:70px!important}}
 #lsside .lsh{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin-bottom:4px}
 #lsside .lsh button{display:none}
 #lstog{display:none}
@@ -2750,6 +2751,10 @@ function enhance(){
 const ob=new MutationObserver(()=>{try{enhance()}catch(e){console.error(e)}});
 ob.observe(document.getElementById('md'),{childList:true,subtree:false});
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('#lstog'))e.preventDefault()});
+const fam=f=>`'${f}','B Nazanin','Vazirmatn',Tahoma,serif`;
+const live=()=>{const ed=document.getElementById('ls_h');if(!ed||typeof LSC=='undefined'||!LSC)return;ed.style.fontFamily=fam(LSC.pf||'B Nazanin');ed.style.fontSize=Math.round((LSC.fs||14)*17/14*10)/10+'px'};
+document.addEventListener('change',e=>{if(e.target.id=='ls_f'||e.target.id=='ls_z')setTimeout(live,0)});
+new MutationObserver(()=>setTimeout(live,50)).observe(document.getElementById('md'),{childList:true});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lsg]');const box=document.querySelector('#md .box.lsg');if(!box)return;
  if(b){box.classList.toggle('sh',b.dataset.lsg=='t'?!box.classList.contains('sh'):false);return}
  if(box.classList.contains('sh')&&innerWidth<700&&e.target.closest('#ls_h'))box.classList.remove('sh')});
@@ -2801,13 +2806,39 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 </script>
 <script id="v121say">
 (()=>{const fa_=t=>(t.match(/[\u0600-\u06FF]/g)||[]).length>(t.match(/[A-Za-z]/g)||[]).length;
-window.__say=(t)=>{if(!window.speechSynthesis)return toast('مرورگر خواندن متن را پشتیبانی نمی‌کند');speechSynthesis.cancel();
+window.__say=(t,done)=>{if(!window.speechSynthesis)return toast('مرورگر خواندن متن را پشتیبانی نمی‌کند');speechSynthesis.cancel();
  t=String(t||'').replace(/[#*_`>|]+/g,' ').replace(/\n{2,}/g,'\n');const parts=t.split(/\n+/).flatMap(l=>l.match(/[^.!?؟؛。]+[.!?؟؛。]?/g)||[]).map(x=>x.trim()).filter(x=>x.length>1);
- if(!parts.length)return toast('متنی برای خواندن نیست');toast('در حال خواندن… (برای توقف ⏹ را بزن)');
- parts.forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang=fa_(x)?'fa-IR':'en-US';u.rate=.95;speechSynthesis.speak(u)})};
+ if(!parts.length){toast('متنی برای خواندن نیست');return false}toast('در حال خواندن… (برای توقف ⏹ را بزن)');
+ parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang=fa_(x)?'fa-IR':'en-US';u.rate=.95;if(done&&i==parts.length-1){u.onend=()=>done();u.onerror=()=>{}}speechSynthesis.speak(u)});return true};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-st=rsay],[data-st=rasay]');if(!b)return;e.stopPropagation();e.preventDefault();
  if(b.dataset.st=='rasay')return window.__say(document.querySelector('#stt_ra').value);
  const d=b.closest('details'),t=d&&d.querySelector('textarea[data-srx]');window.__say(t&&t.value)},true);
+})();
+</script>
+<script id="v122rec">
+(()=>{let R=null;
+const stop=()=>{try{speechSynthesis.cancel()}catch{}if(R&&R.mr.state!='inactive')R.mr.stop()};
+async function rec(text){
+ if(R)return toast('ضبط در حال انجام است');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder)return toast('این قابلیت فقط در Chrome یا Edge روی لپ‌تاپ کار می‌کند');
+ if(!String(text||'').trim())return toast('متنی برای خواندن نیست');
+ let ms;try{ms=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'})}catch(e){return toast('ضبط لغو شد')}
+ const at=ms.getAudioTracks();ms.getVideoTracks().forEach(t=>t.stop());
+ if(!at.length){ms.getTracks().forEach(t=>t.stop());return alert('صدا به اشتراک گذاشته نشد.\n\nدوباره بزن، همین تب «آزمون‌ساز» را انتخاب کن و حتماً تیک «Share tab audio» (اشتراک‌گذاری صدای تب) را روشن کن.')}
+ const as=new MediaStream(at),ch=[];let mr;try{mr=new MediaRecorder(as)}catch(e){return toast('ضبط شروع نشد')}
+ R={mr};const box=document.querySelector('#md .box');
+ let st=document.getElementById('recst');if(!st){st=document.createElement('div');st.id='recst';st.style.cssText='position:sticky;top:-14px;z-index:9;background:#fff;color:#111;border:2px solid #b91c1c;border-radius:10px;padding:8px 10px;margin:6px 0';box&&box.prepend(st)}
+ st.innerHTML='🔴 در حال ضبط خواندن… <button id="recx">⏹ توقف و ذخیره</button>';document.getElementById('recx').onclick=stop;
+ mr.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
+ mr.onstop=()=>{ms.getTracks().forEach(t=>t.stop());R=null;const bl=new Blob(ch,{type:mr.mimeType||'audio/webm'});
+  if(!bl.size){st.innerHTML='⚠ صدایی ضبط نشد. مطمئن شو «Share tab audio» روشن بود و صدای تب قطع نیست.';return}
+  const u=URL.createObjectURL(bl);st.style.borderColor='#15803d';st.innerHTML=`✔ ضبط شد (${(bl.size/1048576).toFixed(1)} مگابایت)<audio controls src="${u}" style="width:100%;margin:6px 0"></audio><a download="reading-${Date.now()}.webm" href="${u}"><button>💾 دانلود فایل صوتی</button></a> <small>(فرمت webm؛ در VLC، Chrome و اکثر پخش‌کننده‌ها باز می‌شود)</small>`};
+ mr.start(500);
+ setTimeout(()=>{if(!window.__say(text,()=>setTimeout(stop,1200)))stop()},600)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-st=rrec],[data-st=rarec],[data-st=stoprec]');if(!b)return;e.stopPropagation();e.preventDefault();
+ if(b.dataset.st=='stoprec')return stop();
+ if(b.dataset.st=='rarec')return rec(document.querySelector('#stt_ra').value);
+ const d=b.closest('details'),t=d&&d.querySelector('textarea');rec(t&&t.value)},true);
 })();
 </script>
 </body></html>
