@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۱۹</div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۰</div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -2560,7 +2560,8 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mb=n=>F((n/1048576).toFixed(1));
 const dt=t=>{try{return new Date(t).toLocaleDateString('fa-IR')}catch{return''}};
 const nice=t=>{t=t.replace(/\s+/g,' ').trim();const s=t.split(/(?<=[.?!])\s+/);const o=[];for(let i=0;i<s.length;i+=3)o.push(s.slice(i,i+3).join(' '));return o.join('\n\n')};
-const st=m=>{const e=q('#stt_st');if(e)e.innerHTML=m};
+const st=(m,pct)=>{const e=q('#stt_st');if(!e)return;e.style.display=m?'block':'none';const run=!/^(✔|⚠)/.test(m);e.innerHTML=(run?'<span class="sttsp"></span> ':'')+m+(run?`<div class="sttpb"><i style="${pct>=0?'width:'+pct+'%;animation:none':''}"></i></div>`:'')};
+if(!document.getElementById('sttcss'))document.head.insertAdjacentHTML('beforeend','<style id="sttcss">@keyframes sttr{to{transform:rotate(360deg)}}@keyframes sttb{0%{margin-left:-40%}100%{margin-left:100%}}.sttsp{display:inline-block;width:16px;height:16px;border:3px solid #c4b5fd;border-top-color:#6d28d9;border-radius:50%;animation:sttr .8s linear infinite;vertical-align:middle}.sttpb{height:8px;background:#e5e7eb;border-radius:6px;overflow:hidden;margin-top:6px}.sttpb i{display:block;height:100%;width:40%;background:#6d28d9;border-radius:6px;animation:sttb 1.1s linear infinite}#stt_st{position:sticky;top:-14px;z-index:9;background:var(--cd,#fff);color:var(--tx,#111);border:2px solid #6d28d9;border-radius:10px;padding:8px 10px;margin:6px 0}</style>');
 // ---- صدا -> PCM
 async function pcm(blob){const ab=await blob.arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();let buf;try{buf=await ac.decodeAudioData(ab)}finally{ac.close&&ac.close()}
  const oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*16000)),16000);const s=oc.createBufferSource();s.buffer=buf;s.connect(oc.destination);s.start();return (await oc.startRendering()).getChannelData(0)}
@@ -2569,10 +2570,10 @@ async function load(name){
  st('در حال آماده‌سازی موتور تبدیل صوت… (بار اول به اینترنت نیاز است)');
  if(!tf){tf=await import(LIB);tf.env.allowLocalModels=false;tf.env.useBrowserCache=true;try{tf.env.backends.onnx.wasm.proxy=true}catch{}}
  const seen={};
- asr=await tf.pipeline('automatic-speech-recognition',name,{progress_callback:p=>{if(p.status=='progress'&&p.file){seen[p.file]=p.progress||0;const v=Object.values(seen);st(`دانلود مدل (فقط بار اول): ${F(Math.round(v.reduce((x,y)=>x+y,0)/v.length))}٪`)}else if(p.status=='ready')st('مدل آماده شد')}});
+ asr=await tf.pipeline('automatic-speech-recognition',name,{progress_callback:p=>{if(p.status=='progress'&&p.file){seen[p.file]=p.progress||0;const v=Object.values(seen);{const pc=Math.round(v.reduce((x,y)=>x+y,0)/v.length);st(`دانلود مدل (فقط بار اول): ${F(pc)}٪`,pc)}}else if(p.status=='ready')st('مدل آماده شد')}});
  asrName=name;return asr}
 async function transcribe(ids){
- if(busy)return;busy=true;
+ if(busy)return toast('یک تبدیل در حال انجام است؛ صبر کن تا تمام شود');busy=true;st('⏳ شروع شد… در حال آماده‌سازی');toast('⏳ تبدیل شروع شد');
  try{const a=await load(MODEL);
   for(let n=0;n<ids.length;n++){const it=await aGet('a',ids[n]);if(!it)continue;
    st(`فایل ${F(n+1)} از ${F(ids.length)}: «${E(it.name)}» — در حال خواندن صدا…`);
@@ -2608,7 +2609,7 @@ async function view(keep){
  const res=R.length?R.map(r=>`<details class="sc" style="margin:6px 0;border:1px solid var(--ln);border-radius:10px;padding:6px 8px"><summary><b>📝 ${E(r.title||'بدون عنوان')}</b> <small>(${dt(r.t)})</small> <button data-st="rdel" data-id="${r.id}" style="float:left">🗑 حذف</button></summary><textarea data-srx="${r.id}" style="width:100%;min-height:200px;font-size:15px;line-height:1.7;box-sizing:border-box">${E(r.text)}</textarea><div class="r"><button data-st="rcp" data-id="${r.id}">📋 کپی</button><button data-st="rtx" data-id="${r.id}">💾 .txt</button><button data-st="rdel" data-id="${r.id}">🗑 حذف</button></div></details>`).join(''):'<div class="em">هنوز نتیجه‌ای ذخیره نشده.</div>';
  q('#stt_root').innerHTML=`<div class="r" style="align-items:center"><label>کیفیت تبدیل:</label><select id="stt_m">${MODELS.map(m=>`<option value="${m[0]}" ${m[0]==MODEL?'selected':''}>${m[1]}</option>`).join('')}</select></div>
  <div class="r"><label class="b" style="border-color:var(--ac)">➕ افزودن فایل صوتی<input type="file" id="stt_f" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,video/mp4" hidden></label>${A.some(x=>!x.text)?'<button class="p" data-st="trall">▶ تبدیل همه‌ی فایل‌های بدون متن</button>':''}</div>
- <div id="stt_st" style="margin:6px 0;font-weight:bold">${q('#stt_st')?q('#stt_st').innerHTML:''}</div>
+ <div id="stt_st" style="display:${q('#stt_st')&&q('#stt_st').innerHTML?'block':'none'}">${q('#stt_st')?q('#stt_st').innerHTML:''}</div>
  <h4 style="margin:10px 0 4px">📚 فایل‌ها و متن‌های ذخیره‌شده (${F(A.length)})</h4>${list}
  <div style="margin:10px 0;padding:8px 10px;border:2px solid #6d28d9;border-radius:10px"><b>🧠 خلاصه / پرامپت برای هوش مصنوعی</b>
   <div class="r" style="align-items:center"><label>نوع:</label><select id="stt_pm">${PM.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select><small>(فایل‌های تیک‌خورده؛ اگر هیچ‌کدام تیک نخورده باشد همه‌ی فایل‌های دارای متن)</small></div>
