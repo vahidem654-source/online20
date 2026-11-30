@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۶</div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۷</div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -2853,21 +2853,25 @@ new MutationObserver(()=>setTimeout(put,80)).observe(document.getElementById('md
 function selR(){const ed=document.getElementById('ls_h');if(!ed)return null;ed.focus();const sel=getSelection();
  if(typeof lastR!='undefined'&&lastR&&ed.contains(lastR.startContainer)&&(sel.isCollapsed||!ed.contains(sel.anchorNode))){sel.removeAllRanges();sel.addRange(lastR)}
  if(!sel.rangeCount||sel.isCollapsed||!ed.contains(sel.anchorNode)){toast('اول متنی را که می‌خواهی بزرگ/کوچک شود انتخاب کن');return null}return{ed,sel}}
-function cur(sel){let n=sel.anchorNode;n=n&&(n.nodeType==1?n:n.parentElement);const e=n&&n.closest&&n.closest('[data-r]');return e?Math.round(+e.getAttribute('data-r')*base()):base()}
-function apply(abs){const o=selR();if(!o)return;const{ed,sel}=o;
- if(abs==0){document.execCommand('fontSize',false,'7');ed.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement('span');while(f.firstChild)sp.appendChild(f.firstChild);f.replaceWith(sp)});
-   ed.querySelectorAll('span[data-r]').forEach(sp=>{if(sel.containsNode(sp,true)){sp.removeAttribute('data-r');sp.style.removeProperty('font-size');if(!sp.getAttribute('style'))sp.removeAttribute('style')}})}
- else{document.execCommand('fontSize',false,'7');const r=Math.round(abs/base()*1000)/1000;
-  ed.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement('span');sp.setAttribute('data-r',r);sp.style.fontSize=r+'em';while(f.firstChild)sp.appendChild(f.firstChild);sp.querySelectorAll('span[data-r]').forEach(i=>{i.removeAttribute('data-r');i.style.removeProperty('font-size')});f.replaceWith(sp)})}
- // پاکسازی: data-r بدون اندازه حذف، spanهای خالی باز شوند، em تو‌در‌تو جبران شود
- ed.querySelectorAll('span[data-r]').forEach(sp=>{if(!sp.style.fontSize)sp.removeAttribute('data-r')});
- ed.querySelectorAll('span[data-r]').forEach(sp=>{let m=1,p=sp.parentElement;while(p&&p!==ed){if(p.getAttribute&&p.getAttribute('data-r')&&p.style.fontSize)m*=parseFloat(p.style.fontSize);p=p.parentElement}const r=+sp.getAttribute('data-r');if(m!==1)sp.style.fontSize=Math.round(r/m*1000)/1000+'em'});
- ed.querySelectorAll('span').forEach(sp=>{if(!sp.attributes.length||(sp.attributes.length==1&&sp.hasAttribute('style')&&!sp.getAttribute('style').trim()))sp.replaceWith(...sp.childNodes)});
- ed.dispatchEvent(new Event('input',{bubbles:true}));try{lsSave(true)}catch{}}
+const px=el=>parseFloat(getComputedStyle(el).fontSize)||17;
+function curPx(sel){let n=sel.getRangeAt(0).startContainer;if(n.nodeType==3&&sel.getRangeAt(0).startOffset>=n.length&&n.nextSibling)n=n.nextSibling;n=n.nodeType==1?n:n.parentElement;return px(n)}
+function cleanup(ed){ed.querySelectorAll('span[data-r]').forEach(sp=>{if(!sp.style.fontSize)sp.removeAttribute('data-r')});
+ ed.querySelectorAll('span').forEach(sp=>{if(!sp.attributes.length||(sp.attributes.length==1&&sp.hasAttribute('style')&&!sp.getAttribute('style').trim()))sp.replaceWith(...sp.childNodes)})}
+// target: 0 = برگرداندن؛ {px:عدد} = اندازه‌ی نهایی به پیکسل
+function apply(target){const o=selR();if(!o)return;const{ed,sel}=o,edPx=px(ed);
+ document.execCommand('fontSize',false,'7');
+ const fs=[...ed.querySelectorAll('font[size="7"]')];
+ fs.forEach(f=>{const sp=document.createElement('span');while(f.firstChild)sp.appendChild(f.firstChild);f.replaceWith(sp);
+  sp.querySelectorAll('span[data-r]').forEach(i=>{i.removeAttribute('data-r');i.style.removeProperty('font-size')});
+  if(target===0){sp.removeAttribute('data-r');return}
+  const par=px(sp.parentElement||ed);sp.setAttribute('data-r',Math.round(target.px/edPx*1000)/1000);sp.style.fontSize=Math.round(target.px/par*1000)/1000+'em'});
+ if(target===0)ed.querySelectorAll('span[data-r]').forEach(sp=>{try{if(sel.containsNode(sp,true)){sp.removeAttribute('data-r');sp.style.removeProperty('font-size')}}catch{}});
+ cleanup(ed);ed.dispatchEvent(new Event('input',{bubbles:true}));try{lsSave(true)}catch{}}
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('button[data-sz]'))e.preventDefault()},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-sz]');if(!b)return;e.preventDefault();
- const k=b.dataset.sz;if(k=='0')return apply(0);const o=selR();if(!o)return;const c=cur(o.sel);apply(Math.max(6,Math.min(80,c+(k=='+'?(c>=24?4:1):-(c>24?4:1)))))});
-document.addEventListener('change',e=>{if(e.target.id!='lsz2')return;const v=+e.target.value;if(v)apply(v);e.target.value=''});
+ const k=b.dataset.sz;if(k=='0')return apply(0);const o=selR();if(!o)return;const c=curPx(o.sel),u=px(o.ed)/base();
+ const cu=c/u,st=(k=='+'?(cu>=24?4:1):-(cu>24?4:1))*u;apply({px:Math.max(6*u,Math.min(80*u,c+st))})});
+document.addEventListener('change',e=>{if(e.target.id!='lsz2')return;const v=+e.target.value;if(v){const ed=document.getElementById('ls_h');if(ed)apply({px:v*px(ed)/base()})}e.target.value=''});
 })();
 </script>
 </body></html>
