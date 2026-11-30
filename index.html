@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۳</div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۵</div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -353,7 +353,7 @@ async function mkDocx(a){toast('در حال ساخت Word…');const d=await loa
  const img=c=>{const w0=+c.dataset.w||200,h0=+c.dataset.h||150,s=Math.min(1,(c.getAttribute('width')?480:340)/w0),b=atob(c.getAttribute('src').split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new d.ImageRun({data:u,type:'jpg',transformation:{width:Math.round(w0*s),height:Math.round(h0*s)}})};
  const frac=(x,y)=>{try{return new d.Math({children:[new d.MathFraction({numerator:[new d.MathRun(x)],denominator:[new d.MathRun(y)]})]})}catch{return R(x+'/'+y)}};
  const inl=(n,st,out)=>{n.childNodes.forEach(c=>{if(c.nodeType==3){if(c.textContent)out.push(...numRuns(c.textContent,(x,l)=>R(x,l==1?{...st,ltr:1}:st)))}else if(c.nodeType==1){const g=c.tagName,s={...st};
-  if(g=='FONT'&&c.getAttribute('face'))s.f=c.getAttribute('face');if(c.style&&c.style.fontFamily)s.f=c.style.fontFamily.split(',')[0].replace(/["']/g,'').trim();if(g=='B'||g=='STRONG')s.b=1;if(g=='I'||g=='EM')s.i=1;if(g=='U')s.u=1;if(g=='SUP')s.sup=1;if(g=='SUB')s.sub=1;if(c.classList.contains('rd'))s.col=RED;{const cc=c.getAttribute('color')||(c.style&&c.style.color),hh=cssHex(cc||''),bg=cssHex((c.style&&c.style.backgroundColor)||'');if(hh&&!c.classList.contains('rd'))s.col=hh;if(bg)s.hl=bg}
+  if(g=='FONT'&&c.getAttribute('face'))s.f=c.getAttribute('face');if(c.style&&c.style.fontFamily)s.f=c.style.fontFamily.split(',')[0].replace(/["']/g,'').trim();if(g=='B'||g=='STRONG')s.b=1;if(g=='I'||g=='EM')s.i=1;if(g=='U')s.u=1;if(g=='SUP')s.sup=1;if(g=='SUB')s.sub=1;if(c.getAttribute&&c.getAttribute('data-r')&&+c.getAttribute('data-r')>0)s.z=+c.getAttribute('data-r')*FS();if(c.classList.contains('rd'))s.col=RED;{const cc=c.getAttribute('color')||(c.style&&c.style.color),hh=cssHex(cc||''),bg=cssHex((c.style&&c.style.backgroundColor)||'');if(hh&&!c.classList.contains('rd'))s.col=hh;if(bg)s.hl=bg}
   if(g=='BR')out.push(new d.TextRun({break:1}));else if(g=='IMG')out.push(img(c));
   else if(c.classList.contains('bl'))out.push(R(c.textContent,c.classList.contains('a')?{...st,b:1,u:1,col:RED}:st));
   else if(c.classList.contains('fr'))out.push(frac(c.children[0]?.textContent||'',c.children[1]?.textContent||''));else inl(c,s,out)}})};
@@ -2806,10 +2806,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 </script>
 <script id="v121say">
 (()=>{const fa_=t=>(t.match(/[\u0600-\u06FF]/g)||[]).length>(t.match(/[A-Za-z]/g)||[]).length;
-window.__say=(t,done)=>{if(!window.speechSynthesis)return toast('مرورگر خواندن متن را پشتیبانی نمی‌کند');speechSynthesis.cancel();
+window.__say=(t,done,net)=>{if(!window.speechSynthesis)return toast('مرورگر خواندن متن را پشتیبانی نمی‌کند');speechSynthesis.cancel();
  t=String(t||'').replace(/[#*_`>|]+/g,' ').replace(/\n{2,}/g,'\n');const parts=t.split(/\n+/).flatMap(l=>l.match(/[^.!?؟؛。]+[.!?؟؛。]?/g)||[]).map(x=>x.trim()).filter(x=>x.length>1);
  if(!parts.length){toast('متنی برای خواندن نیست');return false}toast('در حال خواندن… (برای توقف ⏹ را بزن)');
- parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang=fa_(x)?'fa-IR':'en-US';u.rate=.95;if(done&&i==parts.length-1){u.onend=()=>done();u.onerror=()=>{}}speechSynthesis.speak(u)});return true};
+ parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang=fa_(x)?'fa-IR':'en-US';u.rate=.95;if(net){const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(u.lang.slice(0,2)));const nv=vs.find(v=>v.localService===false);if(nv)u.voice=nv}if(done&&i==parts.length-1){u.onend=()=>done();u.onerror=()=>{}}speechSynthesis.speak(u)});return true};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-st=rsay],[data-st=rasay]');if(!b)return;e.stopPropagation();e.preventDefault();
  if(b.dataset.st=='rasay')return window.__say(document.querySelector('#stt_ra').value);
  const d=b.closest('details'),t=d&&d.querySelector('textarea[data-srx]');window.__say(t&&t.value)},true);
@@ -2824,21 +2824,50 @@ async function rec(text){
  if(!String(text||'').trim())return toast('متنی برای خواندن نیست');
  let ms;try{ms=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'})}catch(e){return toast('ضبط لغو شد')}
  const at=ms.getAudioTracks();ms.getVideoTracks().forEach(t=>t.stop());
- if(!at.length){ms.getTracks().forEach(t=>t.stop());return alert('صدا به اشتراک گذاشته نشد.\n\nدوباره بزن، همین تب «آزمون‌ساز» را انتخاب کن و حتماً تیک «Share tab audio» (اشتراک‌گذاری صدای تب) را روشن کن.')}
- const as=new MediaStream(at),ch=[];let mr;try{mr=new MediaRecorder(as)}catch(e){return toast('ضبط شروع نشد')}
+ if(!at.length){ms.getTracks().forEach(t=>t.stop());return alert('صدا به اشتراک گذاشته نشد.\n\nدوباره بزن و تیک «Share tab audio» (برای تب) یا «Share system audio» (برای Entire screen در ویندوز) را روشن کن.')}
+ const as=new MediaStream(at),ch=[];let mr,peak=0,ac,an,tmr;try{ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();ac.createMediaStreamSource(as).connect(an);const buf=new Uint8Array(an.fftSize);tmr=setInterval(()=>{an.getByteTimeDomainData(buf);for(const v of buf)peak=Math.max(peak,Math.abs(v-128))},100)}catch(e){peak=-1}try{mr=new MediaRecorder(as)}catch(e){return toast('ضبط شروع نشد')}
  R={mr};const box=document.querySelector('#md .box');
  let st=document.getElementById('recst');if(!st){st=document.createElement('div');st.id='recst';st.style.cssText='position:sticky;top:-14px;z-index:9;background:#fff;color:#111;border:2px solid #b91c1c;border-radius:10px;padding:8px 10px;margin:6px 0';box&&box.prepend(st)}
  st.innerHTML='🔴 در حال ضبط خواندن… <button id="recx">⏹ توقف و ذخیره</button>';document.getElementById('recx').onclick=stop;
  mr.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
- mr.onstop=()=>{ms.getTracks().forEach(t=>t.stop());R=null;const bl=new Blob(ch,{type:mr.mimeType||'audio/webm'});
-  if(!bl.size){st.innerHTML='⚠ صدایی ضبط نشد. مطمئن شو «Share tab audio» روشن بود و صدای تب قطع نیست.';return}
+ mr.onstop=()=>{clearInterval(tmr);try{ac.close()}catch{}ms.getTracks().forEach(t=>t.stop());R=null;const bl=new Blob(ch,{type:mr.mimeType||'audio/webm'});
+  if(peak===0||!bl.size){st.innerHTML='⚠ فایل ساخته شد ولی <b>بی‌صدا</b> است: مرورگر صدای خواندن را نگرفت (صدای متن‌خوان گاهی از مسیر تب رد نمی‌شود).<br>راه‌حل (ویندوز): دوباره بزن، به‌جای «Tab» روی <b>«Entire screen»</b> برو و «<b>Share system audio</b>» را روشن کن. مک این امکان را ندارد؛ در مک از ضبط‌کننده‌ی صدای خود سیستم یا سرویس‌های آماده‌ی تبدیل متن به صدا استفاده کن.';return}
+  if(false){st.innerHTML='⚠ صدایی ضبط نشد. مطمئن شو «Share tab audio» روشن بود و صدای تب قطع نیست.';return}
   const u=URL.createObjectURL(bl);st.style.borderColor='#15803d';st.innerHTML=`✔ ضبط شد (${(bl.size/1048576).toFixed(1)} مگابایت)<audio controls src="${u}" style="width:100%;margin:6px 0"></audio><a download="reading-${Date.now()}.webm" href="${u}"><button>💾 دانلود فایل صوتی</button></a> <small>(فرمت webm؛ در VLC، Chrome و اکثر پخش‌کننده‌ها باز می‌شود)</small>`};
  mr.start(500);
- setTimeout(()=>{if(!window.__say(text,()=>setTimeout(stop,1200)))stop()},600)}
+ setTimeout(()=>{if(!window.__say(text,()=>setTimeout(stop,1200),true))stop()},600)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-st=rrec],[data-st=rarec],[data-st=stoprec]');if(!b)return;e.stopPropagation();e.preventDefault();
  if(b.dataset.st=='stoprec')return stop();
  if(b.dataset.st=='rarec')return rec(document.querySelector('#stt_ra').value);
  const d=b.closest('details'),t=d&&d.querySelector('textarea');rec(t&&t.value)},true);
+})();
+</script>
+<script id="v125sz">
+(()=>{const SZ=[10,11,12,13,14,15,16,18,20,22,24,28,32,36,40,48,60];
+const base=()=>(typeof LSC!='undefined'&&LSC&&LSC.fs)||14;
+function put(){const tb=document.querySelector('#lstk .tb');if(!tb||document.getElementById('lsz2'))return;
+ const w=document.createElement('span');w.style.cssText='display:inline-flex;gap:4px;align-items:center';
+ w.innerHTML='<b style="font-size:13px">اندازه‌ی متن انتخابی:</b><button type="button" data-sz="-">A−</button><select id="lsz2" title="اندازه‌ی متن انتخاب‌شده"><option value="">—</option>'+SZ.map(v=>`<option value="${v}">${String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}</option>`).join('')+'</select><button type="button" data-sz="+">A＋</button><button type="button" data-sz="0" title="برگرداندن به اندازه‌ی عادی">↺</button>';
+ tb.prepend(w)}
+new MutationObserver(()=>setTimeout(put,80)).observe(document.getElementById('md'),{childList:true,subtree:true});
+function selR(){const ed=document.getElementById('ls_h');if(!ed)return null;ed.focus();const sel=getSelection();
+ if(typeof lastR!='undefined'&&lastR&&ed.contains(lastR.startContainer)&&(sel.isCollapsed||!ed.contains(sel.anchorNode))){sel.removeAllRanges();sel.addRange(lastR)}
+ if(!sel.rangeCount||sel.isCollapsed||!ed.contains(sel.anchorNode)){toast('اول متنی را که می‌خواهی بزرگ/کوچک شود انتخاب کن');return null}return{ed,sel}}
+function cur(sel){let n=sel.anchorNode;n=n&&(n.nodeType==1?n:n.parentElement);const e=n&&n.closest&&n.closest('[data-r]');return e?Math.round(+e.getAttribute('data-r')*base()):base()}
+function apply(abs){const o=selR();if(!o)return;const{ed,sel}=o;
+ if(abs==0){document.execCommand('fontSize',false,'7');ed.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement('span');while(f.firstChild)sp.appendChild(f.firstChild);f.replaceWith(sp)});
+   ed.querySelectorAll('span[data-r]').forEach(sp=>{if(sel.containsNode(sp,true)){sp.removeAttribute('data-r');sp.style.removeProperty('font-size');if(!sp.getAttribute('style'))sp.removeAttribute('style')}})}
+ else{document.execCommand('fontSize',false,'7');const r=Math.round(abs/base()*1000)/1000;
+  ed.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement('span');sp.setAttribute('data-r',r);sp.style.fontSize=r+'em';while(f.firstChild)sp.appendChild(f.firstChild);sp.querySelectorAll('span[data-r]').forEach(i=>{i.removeAttribute('data-r');i.style.removeProperty('font-size')});f.replaceWith(sp)})}
+ // پاکسازی: data-r بدون اندازه حذف، spanهای خالی باز شوند، em تو‌در‌تو جبران شود
+ ed.querySelectorAll('span[data-r]').forEach(sp=>{if(!sp.style.fontSize)sp.removeAttribute('data-r')});
+ ed.querySelectorAll('span[data-r]').forEach(sp=>{let m=1,p=sp.parentElement;while(p&&p!==ed){if(p.getAttribute&&p.getAttribute('data-r')&&p.style.fontSize)m*=parseFloat(p.style.fontSize);p=p.parentElement}const r=+sp.getAttribute('data-r');if(m!==1)sp.style.fontSize=Math.round(r/m*1000)/1000+'em'});
+ ed.querySelectorAll('span').forEach(sp=>{if(!sp.attributes.length||(sp.attributes.length==1&&sp.hasAttribute('style')&&!sp.getAttribute('style').trim()))sp.replaceWith(...sp.childNodes)});
+ ed.dispatchEvent(new Event('input',{bubbles:true}));try{lsSave(true)}catch{}}
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('button[data-sz]'))e.preventDefault()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-sz]');if(!b)return;e.preventDefault();
+ const k=b.dataset.sz;if(k=='0')return apply(0);const o=selR();if(!o)return;const c=cur(o.sel);apply(Math.max(6,Math.min(80,c+(k=='+'?(c>=24?4:1):-(c>24?4:1)))))});
+document.addEventListener('change',e=>{if(e.target.id!='lsz2')return;const v=+e.target.value;if(v)apply(v);e.target.value=''});
 })();
 </script>
 </body></html>
