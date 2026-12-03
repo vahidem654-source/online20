@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۲۹</div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۰</div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -274,7 +274,7 @@ function edBody(d){const t=d.type,sc=(k,ti,bd,df)=>SEC(k,ti,bd,df);
  if(t=='desc'){h+=sc('lines','▭ فضای خالی برای پاسخ',`<label>تعداد خط (خطی کشیده نمی‌شود)</label><input type="number" id="e_ln" min="0" max="30" value="${d.lines||0}">`,0);
   h+=sc('ans','✔ پاسخ (با تصویر)',rte('e_ans',d.ans,'پاسخ تشریحی…'),1)}
  h+=sc('conv','🔄 تبدیل هوشمند این سؤال به نوع دیگر (با هوش مصنوعی)',cvUI(t),0);
- return qwrap(t,h+`<div class="ft"><button class="p" data-x="sv">ثبت</button>${ED.edit||ED.bank?'':'<button class="p" data-x="sn">ثبت و سؤال بعدی در همین ردیف</button>'}${ED.bank?'<button class="p" data-x="sbx">➕ ثبت و انتقال به آزمون</button>':''}${ED.bank||ED.edit?'<button data-x="bkdel" style="color:#b91c1c;border-color:#b91c1c">🗑 حذف از بانک</button>':''}<button data-x="cl">انصراف</button></div>`)}
+ return qwrap(t,h+`<div class="ft"><button class="p" data-x="sv">ثبت</button>${ED.bank?'':'<button data-x="bkv" title="مشاهده‌ی این سؤال در بانک">👁 مشاهده در بانک</button>'}${ED.edit||ED.bank?'':'<button class="p" data-x="sn">ثبت و سؤال بعدی در همین ردیف</button>'}${ED.bank?'<button class="p" data-x="sbx">➕ ثبت و انتقال به آزمون</button>':''}${ED.bank||ED.edit?'<button data-x="bkdel" style="color:#b91c1c;border-color:#b91c1c">🗑 حذف از بانک</button>':''}<button data-x="cl">انصراف</button></div>`)}
 function openEd(type,c){ED={...c,type,d:legacy(c.item?clone(c.item):{...NEW[type](),id:uid()}),edit:c.bank?null:c.item};if(c.bank)ED.d.id=ED.d.id||uid();{const ro=c.bank?null:(c.item?find(c.item.id)?.r:(c.row?ex.rows.find(x=>x.id==c.row):null));ED.pre=ro?.title||''}rerenderEd()}
 function rerenderEd(){showM(edBody(ED.d));lastE=$('#e_html');if(ED.d.type=='blank')syncBl(ED.d.blanks)}
 const clean=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));return d.innerHTML.replace(/<br>$/,'')};
@@ -2340,8 +2340,9 @@ function simMaker(){const df={},N=bank.length||1;bank.forEach(b=>simTok(b.item).
 {const _g=mGen;mGen=function(){_g();const f=$('#md .ft');if(f&&!$('#gdd')){const d=document.createElement('div');d.className='r';d.innerHTML='<label><input type="checkbox" id="gdd" checked> 🔎 از انتخاب سؤال‌های تکراری و هم‌موضوع جلوگیری کن (مثلاً یک مطلب هم در صحیح/غلط و هم در جای‌خالی نیاید)</label>';f.parentNode.insertBefore(d,f)}}}
 
 // ---- v129: ذخیره در بانک با تشخیص سؤال ویرایش‌شده و پیشنهاد جایگزینی
-function bkSigI(i){return i.type+'|'+strip(i.html).replace(/\s+/g,' ').trim()+'|'+JSON.stringify(i.opts||i.A||i.blanks||i.ans||'').slice(0,200)}
-function bkFindSim(i,used){const a=simTok(i);let best=null,bs=0;if(a.length<3)return null;bank.forEach(b=>{if(used.has(b.id)||b.item.type!=i.type)return;const c=simTok(b.item),set=new Set(c),n=a.filter(x=>set.has(x)).length;if(n<3)return;const r=n/Math.min(a.length,c.length);if(r>=.6&&r>bs){bs=r;best=b}});return best}
+function bkSigI(i){const n=JSON.parse(JSON.stringify(i));delete n.id;delete n.bk;return JSON.stringify(n)}
+function bkTxtI(i){return i.type+'|'+strip(i.html).replace(/\s+/g,' ').trim()}
+function bkFindSim(i,used){const t0=bkTxtI(i),ex0=bank.find(b=>!used.has(b.id)&&bkTxtI(b.item)==t0);if(ex0)return ex0;const a=simTok(i);let best=null,bs=0;if(a.length<3)return null;bank.forEach(b=>{if(used.has(b.id)||b.item.type!=i.type)return;const c=simTok(b.item),set=new Set(c),n=a.filter(x=>set.has(x)).length;if(n<3)return;const r=n/Math.min(a.length,c.length);if(r>=.6&&r>bs){bs=r;best=b}});return best}
 function saveItemsBank(items){
  const have=new Set(bank.map(b=>bkSigI(b.item))),cand=items.filter(i=>!have.has(bkSigI(i)));
  if(!cand.length)return toast(items.length>1?'همه‌ی سؤال‌ها قبلاً دقیقاً همین‌طور در بانک هستند':'این سؤال قبلاً دقیقاً همین‌طور در بانک ذخیره شده');
@@ -2355,8 +2356,17 @@ function saveItemsBank(items){
  if(!pairs.length)return done(false);
  const sn=x=>esc(strip(x.html||'').replace(/\s+/g,' ').trim().slice(0,90));
  window.__SRF=done;
- showM(`<h3>سؤال شبیه سؤال قبلی بانک است</h3><small>${fa(pairs.length)} سؤال شبیه سؤال‌هایی است که قبلاً در بانک ذخیره کرده‌ای (احتمالاً ویرایش‌شده). سؤال جدید جایگزین قبلی شود؟</small>`+pairs.slice(0,4).map(([i,b])=>`<div class="it" style="display:block"><div><b>قبلی:</b> ${sn(b.item)}</div><div><b>جدید:</b> ${sn(i)}</div></div>`).join('')+(pairs.length>4?`<small>و ${fa(pairs.length-4)} مورد دیگر…</small>`:'')+`<div class="r"><button class="p" data-x="srep">✔ تأیید و جایگزین کن</button><button data-x="snew">ذخیره به‌عنوان سؤال جدید</button><button data-x="scan">انصراف</button></div>`)}
+ showM(`<h3>سؤال شبیه سؤال قبلی بانک است</h3><small>${fa(pairs.length)} سؤال شبیه سؤال‌هایی است که قبلاً در بانک ذخیره کرده‌ای (احتمالاً ویرایش‌شده). سؤال جدید جایگزین قبلی شود؟</small>`+pairs.slice(0,4).map(([i,b])=>`<div class="it" style="display:block"><div><b>قبلی:</b> ${sn(b.item)}</div><div><b>جدید:</b> ${sn(i)}</div>${bkTxtI(i)==bkTxtI(b.item)?'<small>متن یکسان است؛ شکل یا بخش‌های دیگر تغییر کرده</small>':''}</div>`).join('')+(pairs.length>4?`<small>و ${fa(pairs.length-4)} مورد دیگر…</small>`:'')+`<div class="r"><button class="p" data-x="srep">✔ تأیید و جایگزین کن</button><button data-x="snew">ذخیره به‌عنوان سؤال جدید</button><button data-x="scan">انصراف</button></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-x="srep"],button[data-x="snew"],button[data-x="scan"]');if(!b)return;e.stopPropagation();e.preventDefault();const k=b.dataset.x,f=window.__SRF;window.__SRF=null;hideM();if(k=='scan'||!f)return;f(k=='srep')},true);
+
+// ---- v129b: مشاهده‌ی سؤال در بانک از داخل ویرایش سؤال
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-x="bkv"]');if(!b)return;e.stopPropagation();e.preventDefault();if(!ED)return;
+ let it=ED.edit||null;try{collect();if(!it)it=ED.d}catch(_){}
+ let m=(ED.edit&&ED.edit.bk&&bank.find(k=>k.id==ED.edit.bk))||(it&&bank.find(k=>bkSigI(k.item)==bkSigI(it)))||(ED.edit&&bkFindSim(ED.edit,new Set()))||(ED.d&&bkFindSim(ED.d,new Set()));
+ if(!m)return toast('این سؤال در بانک پیدا نشد');
+ const o=document.createElement('div');o.id='bkv';o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px';
+ o.innerHTML=`<div style="background:var(--bg,#fff);color:var(--tx,#000);border-radius:14px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:14px"><h3 style="margin:0 0 6px">سؤال ذخیره‌شده در بانک</h3><div style="margin-bottom:8px"><span class="tg">${TN[m.item.type]||''}</span>${m.subj?`<span class="tg" style="background:var(--ac2);color:#2b1a00">${esc(m.subj)}</span>`:''}</div><div style="background:#fff;color:#000;border:1px solid var(--ln);border-radius:10px;padding:10px;direction:rtl">${itemHtml(m.item,true)}</div><div class="r" style="margin-top:10px"><button class="p" data-bkvx="1">بستن</button></div></div>`;
+ o.addEventListener('click',ev=>{if(ev.target===o||ev.target.closest('[data-bkvx]'))o.remove()});document.body.appendChild(o)},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-x="sbx"]');if(!b)return;e.stopPropagation();e.preventDefault();if(!ED||!ED.bank)return;const x=bank.find(k=>k.id==ED.bank);if(!x)return;const before=x.item;sv(0);if(x.item===before)return;
  if(!ex)return;if(bkUsed(x,bkUsage())[ex.id]&&!confirm('این سؤال قبلاً در همین آزمون هست. دوباره اضافه شود؟'))return;x.u=(x.u||0)+1;put('bank',x);ex.rows.push({id:uid(),title:'',items:[{...clone(x.item),id:uid(),bk:x.id}]});persist();toast('ثبت شد و به آخر آزمون اضافه شد')},true);
 
