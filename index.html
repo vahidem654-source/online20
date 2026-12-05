@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۰</div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۲</div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -794,11 +794,12 @@ function parseBlocks(txt){
   if(!cur){if(numbered)pre.push(L.trim());else{const q=L.match(QRE);start(q?q[2].trim():L.trim())}return}
   if(cur.opts.length)cur.opts[cur.opts.length-1]+=' '+L.trim();else cur.stem.push(L.trim())});
  return{blocks:blocks.filter(b=>b.stem.join('').trim()||b.opts.length),pre:pre.join(' ')}}
-const hasParen=t=>[...t.matchAll(/\(([^()]{1,80})\)/g)].some(m=>{const p=m[1].split(/\s*[-–—_،\/|]\s*|\s+یا\s+/).map(x=>x.trim());return p.length>=2&&p.every(x=>x&&x.length<=30)});
-function ident(b){const t=b.stem.join(' ');if(b.opts.length>=2)return'mc';if(b.tab.length>=2)return'match';if(b.hint=='tf'&&!R_DOTS().test(b.stem.join(' ')))return'tf';if(TFRE.test(t)||/^(?:صحیح|درست|غلط|نادرست)\s*$/.test(b.ans))return'tf';if(R_DOTS().test(t))return'blank';if(hasParen(t))return'paren';return'desc'}
+const hasParen=t=>[...t.matchAll(/\(([^()]{1,80})\)/g)].some(m=>{const p=m[1].split(/\s*[-–—_ـ،\/|]\s*|\s+یا\s+/).map(x=>x.trim());return p.length>=2&&p.every(x=>x&&x.length<=30)});
+const parenAnsOk=(b,t)=>{const a=nzb(String(b.ans||'').replace(/[.؛;،]+$/,''));if(!a)return true;if(a.length>40)return false;for(const m of t.matchAll(/\(([^()]{1,80})\)/g)){const p=m[1].split(/\s*[-–—_ـ،\/|]\s*|\s+یا\s+/).map(x=>nzb(x.trim())).filter(Boolean);if(p.length>=2&&p.some(x=>x==a||a.includes(x)||x.includes(a)))return true}return false};
+function ident(b){const t=b.stem.join(' ');if(b.opts.length>=2)return'mc';if(b.tab.length>=2)return'match';if(b.hint=='tf'&&!R_DOTS().test(b.stem.join(' ')))return'tf';if(TFRE.test(t)||/^(?:صحیح|درست|غلط|نادرست)\s*$/.test(b.ans))return'tf';if(R_DOTS().test(t))return'blank';if(hasParen(t)&&parenAnsOk(b,t))return'paren';return'desc'}
 const MK=/^\s*[*✓✔√]\s*|\s*[*✓✔√]\s*$/g;
 function mcOk(b){let ok=b.opts.findIndex(o=>MK.test(o));MK.lastIndex=0;if(ok<0&&b.ans){const a=b.ans.trim(),m=a.match(new RegExp('^(?:گزینه\\s*)?\\(?\\s*'+LAB+'\\s*\\)?\\s*$'));if(m){for(let k=0;k<b.opts.length;k++)if(labOk(m[1],k)){ok=k;break}}if(ok<0)ok=b.opts.findIndex(o=>nzb(o.replace(MK,''))==nzb(a))}return ok}
-function matchItem(b,t){const A=[],B=[];const cl=x=>x.replace(/^[0-9۰-۹٠-٩]+\s*[\.\)\-]\s*/,'');if(b.mA){b.mA.forEach(x=>A.push(cl(x)));b.mB.forEach(x=>B.push(x.replace(/^\(\s*\)\s*|^(?:الف|ب|ج|د|ه)\s*[\.\)\-]\s*/,'')))}else b.tab.forEach(c=>{A.push(c[0].replace(/^[0-9۰-۹٠-٩]+\s*[\.\)\-]\s*/,''));if(c.length>1)B.push(c[c.length-1].replace(/^\(\s*\)\s*|^(?:الف|ب|ج|د|ه)\s*[\.\)\-]\s*/,''))});
+function matchItem(b,t){const A=[],B=[];const cl=x=>x.replace(/^[0-9۰-۹٠-٩]+\s*[\.\)\-]\s*/,'');if(b.mA){b.mA.forEach(x=>A.push(cl(x)));b.mB.forEach(x=>B.push(x.replace(/^\(\s*\)\s*|^(?:الف|ب|ج|د|ه)\s*[\.\)\-]\s*/,'')))}else (b.tab.length>2&&/^ستون/.test(String(b.tab[0][0]).replace(/\s+/g,''))?b.tab.slice(1):b.tab).forEach(c=>{A.push(c[0].replace(/^[0-9۰-۹٠-٩]+\s*[\.\)\-]\s*/,''));if(c.length>1)B.push(c[c.length-1].replace(/^\(\s*\)\s*|^(?:الف|ب|ج|د|ه)\s*[\.\)\-]\s*/,''))});
  const map=A.map((_,i)=>i);[...(b.ans||'').matchAll(/([0-9۰-۹٠-٩]+)\s*[-–→:]\s*(الف|ب|ج|پ|ت|ث|د|ه|[0-9۰-۹٠-٩]+|[a-fA-F])/g)].forEach(p=>{const i=+dg(p[1])-1;for(let k=0;k<B.length;k++)if(labOk(p[2],k)){map[i]=k;break}});
  return{id:uid(),type:'match',html:imgH(esc(t))||'شماره‌ی مورد مرتبط از ستون راست را در پرانتز جلوی هر مورد ستون چپ بنویسید.',A:A.length?A:['',''],B:B.length?B:['',''],map:A.length?map:[0,1]}}
 const imgH=s=>String(s).replace(/\s*⟦(img\d+)⟧\s*/g,(m,k)=>{const o=window.PIMG&&PIMG[k];return o?`<br><img src="${o.s}" data-w="${o.w}" data-h="${o.h}"><br>`:' '}).replace(/^(<br>)+|(<br>)+$/g,'').trim();
@@ -2252,6 +2253,88 @@ document.addEventListener('change',e=>{if(e.target.id!='ls_dvc'||!lastDv)return;
   else if(k=='newin'){hideM();newExam();setFd(ex,n)}
  },true);
 })();
+// ---- v132: گروه‌بندی خودکار پوشه‌ها و درس‌ها (مثلاً «جغرافیا یازدهم درس ۱»)، جست‌وجو، «اخیراً استفاده‌شده»
+(function(){
+ const RK='ao_recfd',OK='ao_fdopen',FK='ao_fds';
+ const rd=(k,d)=>{try{return JSON.parse(localStorage[k]||'')||d}catch(e){return d}},wr=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+ const recGet=t=>rd(RK,{})[t]||[];
+ const recAdd=(t,n)=>{if(!n)return;const o=rd(RK,{});o[t]=[n,...(o[t]||[]).filter(x=>x!=n)].slice(0,8);wr(RK,o)};
+ const GRE=/^(.*?)[\s\-–—:،|]*((?:درس|فصل|بخش|واحد)\s*[\d۰-۹]+.*)$/;
+ const grp=n=>{const m=GRE.exec(String(n).trim());return m&&m[1].trim()?{g:m[1].trim(),l:m[2].trim()}:{g:'',l:String(n)}};
+ const structure=names=>{const cnt={};names.forEach(n=>{const g=grp(n).g;if(g)cnt[g]=(cnt[g]||0)+1});const G={},flat=[];names.forEach(n=>{const k=grp(n);if(k.g&&cnt[k.g]>=2)(G[k.g]=G[k.g]||[]).push({n,l:k.l});else flat.push({n,l:n})});return{G,flat}};
+ const st=document.createElement('style');st.textContent='.fdg{margin:8px 0;border:2px solid var(--ac,var(--ln));border-radius:12px;overflow:hidden}.fdg>summary{cursor:pointer;padding:10px 12px;background:var(--cd);font-weight:800;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.fdg>summary .fdn{flex:1;min-width:120px}.fdg>.fdgi{padding:2px 6px 6px}.fdg>.fdgi.r{padding:8px}.fdrec{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.fdrec button{padding:3px 10px;font-size:.9em}.pkg{margin:6px 0;border:1.5px solid var(--ln);border-radius:12px;overflow:hidden}.pkg>summary{cursor:pointer;padding:9px 12px;background:var(--cd);font-weight:700}.pkg .pki{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.pksr{width:100%;margin:6px 0}#bstk #bc{flex-direction:column;flex-wrap:nowrap;overflow-x:hidden;overflow-y:auto;max-height:32vh;gap:4px}#bstk #bc>*{flex:0 0 auto;white-space:normal;width:100%;box-sizing:border-box}#bstk #bc button{white-space:nowrap}#bstk #bc .pksr{margin:0}';document.head.appendChild(st);
+ function pickHtml(o){const q=(o.q||'').trim(),L=o.names.filter(x=>!q||x.includes(q)),S=structure(L),rec=q?[]:o.rec.filter(x=>o.names.includes(x)).slice(0,5);
+  let h=`<h3>${o.title}</h3><input class="pksr" id="${o.sid}" placeholder="🔎 جست‌وجو (مثلاً یازدهم یا ناحیه)…" value="${esc(q)}">`;
+  if(o.extra)h+=`<div class="r">${o.extra}</div>`;
+  if(rec.length)h+=`<div class="fdrec"><small>🕘 اخیر:</small>${rec.map(x=>o.btn(x,x,'p')).join('')}</div>`;
+  Object.keys(S.G).forEach(g=>{h+=`<details class="pkg" ${q?'open':''}><summary>📚 ${esc(g)} (${fa(S.G[g].length)})</summary><div class="pki">${S.G[g].map(x=>o.btn(x.n,x.l,'')).join('')}</div></details>`});
+  if(S.flat.length)h+=`<div class="r">${S.flat.map(x=>o.btn(x.n,x.n,'')).join('')}</div>`;
+  if(!L.length)h+='<div class="em">چیزی پیدا نشد</div>';
+  return h+o.foot}
+ const keep=(id,fn)=>{const t=$('#'+id),p=t?t.selectionStart:0;fn();const i=$('#'+id);if(i){i.focus();try{i.setSelectionRange(p,p)}catch(_){}}};
+ // ---- بانک: انتخاب درس هنگام ذخیره
+ function subjPick(q){const all=subjects();showM(pickHtml({title:'درس را انتخاب کن',names:all,q,sid:'pksq',rec:recGet('bk'),
+  btn:(n,l,c)=>`<button class="${c}" data-x="bs" data-n="${all.indexOf(n)}">${esc(l)}</button>`,
+  extra:'<button data-x="bs" data-n="-1">بدون درس</button>',
+  foot:'<div class="orow"><input id="ns" placeholder="درس جدید (مثلاً جغرافیا یازدهم درس ۳)"><button class="p" data-x="bsn">＋ ایجاد و انتخاب</button></div><button data-x="cl">انصراف</button>'}))}
+ chooseSubj=function(cb){SC=cb;subjPick('')};
+ // ---- بانک: لیست درس‌ها
+ let bcq='';
+ bkChips=function(){if(BK.s=='_none'&&!bank.some(b=>!b.subj))BK.s='';
+  const n=v=>bank.filter(b=>v==''?1:v=='_none'?!b.subj:b.subj==v).length,c=(v,t)=>`<button data-a="bsel" data-i="${esc(v)}" class="${BK.s==v?'p':''}">${esc(t)} (${fa(n(v))})</button>`;
+  const all=subjects(),q=bcq.trim(),L=all.filter(x=>!q||x.includes(q)),S=structure(L),rec=q?[]:recGet('bk').filter(x=>all.includes(x)).slice(0,5);
+  let h=all.length>6?`<input class="pksr" id="bcs" placeholder="🔎 جست‌وجوی درس…" value="${esc(bcq)}">`:'';
+  h+='<div class="r">'+c('','همه')+(bank.some(b=>!b.subj)?c('_none','بدون درس'):'')+'</div>';
+  if(rec.length)h+=`<div class="fdrec"><small>🕘 اخیر:</small>${rec.map(x=>c(x,x)).join('')}</div>`;
+  Object.keys(S.G).forEach(g=>{const arr=S.G[g],tot=arr.reduce((s,o)=>s+n(o.n),0),op=q||arr.some(o=>o.n==BK.s);h+=`<details class="fdg" data-bg="${esc(g)}" ${op?'open':''}><summary><span class="fdn">📚 ${esc(g)}</span><small>${fa(arr.length)} درس · ${fa(tot)} سؤال</small></summary><div class="fdgi r">${arr.map(o=>c(o.n,o.l)).join('')}</div></details>`});
+  if(S.flat.length)h+='<div class="r">'+S.flat.map(o=>c(o.n,o.n)).join('')+'</div>';
+  $('#bc').innerHTML=h;const ba=$('#ba');if(ba)ba.innerHTML='<button data-a="bnew">＋ درس جدید</button><button data-a="bpaste">📋 چسباندن گروهی</button><button data-a="bgen">🎲 ساخت آزمون از بانک</button>'+(BK.s&&BK.s!='_none'?'<button data-a="bren">✎ نام درس</button><button data-a="bdsub">🗑 حذف درس</button>':'')+(BK.s=='_none'?'<button data-a="bdall">🗑 حذف همه‌ی سؤال‌های «بدون درس»</button>':'')};
+ // ---- آزمون: انتقال به پوشه
+ const exFolders=()=>{const a=rd(FK,[]).slice();exams.forEach(e=>{if(e.fd&&!a.includes(e.fd))a.push(e.fd)});return a};
+ let pickId='';
+ function fdPick(id,q){const x=exams.find(k=>k.id==id);if(!x)return;pickId=id;const all=exFolders();
+  showM(pickHtml({title:'انتقال آزمون به پوشه',names:all,q,sid:'pkfq',rec:recGet('ex'),
+   btn:(n,l,c)=>`<button class="${c}" data-fdp="${esc(n)}">${esc(l)}${n==x.fd?' ✓':''}</button>`,
+   extra:'<button data-fdp="__none">بدون پوشه</button><button data-fdp="__new">＋ پوشه‌ی جدید…</button>',
+   foot:'<button data-fdp="__back">بازگشت</button>'}))}
+ function post(){const w=$('#fdw');if(!w||w.dataset.g132)return;w.dataset.g132='1';
+  const op=rd(OK,{}),cur=(typeof ex!='undefined'&&ex&&ex.fd)||'';
+  w.querySelectorAll('select.fdm').forEach(s=>{const b=document.createElement('button');b.className='fdm';b.dataset.fdpick=s.dataset.fdmv;b.textContent='📂 انتقال به…';b.title='انتقال به پوشه';s.replaceWith(b)});
+  const dets=[...w.querySelectorAll(':scope>details.fdb')].filter(d=>d.dataset.fn),S=structure(dets.map(d=>d.dataset.fn));
+  Object.keys(S.G).forEach(g=>{const ch=S.G[g].map(o=>dets.find(d=>d.dataset.fn==o.n)),G=document.createElement('details');G.className='fdg';G.dataset.g=g;
+   G.open=!!(('g:'+g) in op?op['g:'+g]:S.G[g].some(o=>o.n==cur));
+   G.innerHTML='<summary><span class="fdn"></span></summary><div class="fdgi"></div>';
+   G.querySelector('.fdn').textContent='📚 '+g+' ('+fa(ch.length)+' درس · '+fa(ch.reduce((s,d)=>s+d.querySelectorAll('.it').length,0))+' آزمون)';
+   ch[0].before(G);const gi=G.querySelector('.fdgi');
+   ch.forEach((d,i)=>{gi.appendChild(d);const f=d.querySelector('summary .fdn');if(f)f.textContent=f.textContent.replace(S.G[g][i].n,S.G[g][i].l)})});
+  const all=exFolders(),rec=recGet('ex').filter(n=>all.includes(n)).slice(0,5);
+  if(rec.length){const r=document.createElement('div');r.className='fdrec';r.innerHTML='<small>🕘 اخیر:</small>'+rec.map(n=>`<button data-fdgo="${esc(n)}">${esc(n)}</button>`).join('');const t=w.querySelector('.fdtop');if(t)t.after(r)}
+  const si=$('#fdsr');if(si)si.placeholder='🔎 جست‌وجوی پوشه یا آزمون…'}
+ const _m3=mExams;mExams=function(){_m3.apply(this,arguments);try{post()}catch(e){console.error(e)}};
+ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('fdg')&&d.dataset.g&&!(($('#fdsr')||{}).value)){const o=rd(OK,{});o['g:'+d.dataset.g]=d.open;wr(OK,o)}},true);
+ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;
+  if(t.id=='pksq'){keep('pksq',()=>subjPick(t.value))}
+  else if(t.id=='pkfq'){keep('pkfq',()=>fdPick(pickId,t.value))}
+  else if(t.id=='bcs'){bcq=t.value;keep('bcs',()=>bkChips())}
+  else if(t.id=='fdsr'){const q=t.value.trim(),w=$('#fdw');if(!w)return;
+   if(q)w.querySelectorAll('details.fdb').forEach(d=>{if((d.dataset.fn||'').includes(q)){d.style.display='';d.open=true;d.querySelectorAll('.it').forEach(it=>it.style.display='')}});
+   const op=rd(OK,{});w.querySelectorAll('details.fdg').forEach(G=>{const any=[...G.querySelectorAll('details.fdb')].some(d=>d.style.display!='none');if(q){G.style.display=any?'':'none';G.open=any}else{G.style.display='';G.open=('g:'+G.dataset.g) in op?!!op['g:'+G.dataset.g]:G.open}})}});
+ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;let b;
+  if(b=t.closest('button[data-x=bs]')){if(+b.dataset.n>=0){const s=subjects()[+b.dataset.n];if(s)recAdd('bk',s)}}
+  else if(b=t.closest('button[data-x=bsn]')){const v=(($('#ns')||{}).value||'').trim();if(v)recAdd('bk',v)}
+  else if(b=t.closest('button[data-a=bsel]')){if(b.dataset.i&&b.dataset.i!='_none')recAdd('bk',b.dataset.i)}
+  else if(b=t.closest('button[data-fdpick]')){e.preventDefault();e.stopPropagation();fdPick(b.dataset.fdpick)}
+  else if(b=t.closest('button[data-fdp]')){e.preventDefault();e.stopPropagation();const v=b.dataset.fdp,x=exams.find(k=>k.id==pickId);if(v=='__back'||!x){mExams();return}
+   let n=v;if(v=='__new'){n=(prompt('نام پوشه (مثلاً جغرافیا یازدهم درس ۳):')||'').trim();if(!n)return;const a=rd(FK,[]);if(!a.includes(n)){a.push(n);wr(FK,a)}}else if(v=='__none')n='';
+   if(n){x.fd=n;recAdd('ex',n);const o=rd(OK,{});o[n]=true;const g=grp(n).g;if(g)o['g:'+g]=true;wr(OK,o)}else delete x.fd;
+   x.t=Date.now();put('exams',x);syncSoon();toast(n?'به پوشه‌ی «'+n+'» منتقل شد':'از پوشه بیرون آمد');mExams()}
+  else if(b=t.closest('button[data-fdgo]')){e.preventDefault();e.stopPropagation();const n=b.dataset.fdgo,w=$('#fdw'),si=$('#fdsr');if(!w)return;if(si&&si.value){si.value='';si.dispatchEvent(new Event('input',{bubbles:true}))}
+   const d=[...w.querySelectorAll('details.fdb')].find(k=>k.dataset.fn==n);if(d){const G=d.closest('details.fdg');if(G)G.open=true;d.open=true;const o=rd(OK,{});o[n]=true;if(G)o['g:'+G.dataset.g]=true;wr(OK,o);d.scrollIntoView({block:'center',behavior:'smooth'})}}
+  else if(b=t.closest('[data-x=xo]')){const d=b.closest('details.fdb');if(d&&d.dataset.fn)recAdd('ex',d.dataset.fn)}
+  else if(b=t.closest('button[data-fd=newin]')){recAdd('ex',b.dataset.n)}
+ },true);
+})();
+
 
 // ---- saved instructions inside the whole-exam view (v90)
 function rpTy(r){return(r.items[0]&&r.items[0].type)||'tf'}
@@ -2510,7 +2593,7 @@ function fillBlank(res,stem){const parts=stem.split(/(?:\.{3,}|…+|_{3,})/);if(
  return{ans:ans.join('، '),conf:cf>=3?'high':cf>=2?'mid':'low'}}
 function tfGuess(res,stem){if(!res.length)return null;const r=res[0],T=toks(stem);if(!T.length)return null;const cov=r.h/T.length;if(cov<0.8)return{ans:'',cov};const negQ=NEG.test(stem),negC=NEG.test(r.c.t);return{ans:negQ==negC?'صحیح':'غلط',cov}}
 function answer(I,b){const stem=b.stem.join(' ').replace(/(?:\.{3,}|…+)/g,' ');const res=search(I,stem,5);if(!res.length)return null;const top=res[0],src={p:top.c.p,t:snip(top.c.t,230)};
- if(b.type=='mc'||b.type=='paren'){const opts=b.type=='mc'?b.opts:(()=>{const m=b.stem.join(' ').match(/\(([^()]*[-–—_،\/|][^()]*)\)/);return m?m[1].split(/\s*[-–—_،\/|]\s*|\s+یا\s+/).map(x=>x.trim()).filter(Boolean):[]})();if(opts.length<2)return{src,conf:'none'};
+ if(b.type=='mc'||b.type=='paren'){const opts=b.type=='mc'?b.opts:(()=>{const m=b.stem.join(' ').match(/\(([^()]*[-–—_ـ،\/|][^()]*)\)/);return m?m[1].split(/\s*[-–—_ـ،\/|]\s*|\s+یا\s+/).map(x=>x.trim()).filter(Boolean):[]})();if(opts.length<2)return{src,conf:'none'};
   const r=optScore(res,opts,/نیست|نمی\s*باشد|نمی‌باشد|غیر\s*از|جز\s|نادرست\s*است|اشتباه/.test(b.stem.join(' ')));if(!r)return{src,conf:'none'};const cov=(()=>{const T=toks(stem);return T.length?top.h/T.length:0})();return{src,conf:r.hi&&cov>=0.75&&b.type=='paren'?'high':(r.hi&&cov>=0.75?'mid':'low'),ans:b.type=='mc'?String(r.i+1):opts[r.i],show:opts[r.i]}}
  if(b.type=='blank'){const r=fillBlank(res,b.stem.join(' '));if(!r)return{src,conf:'none'};return{src,conf:r.conf,ans:r.ans,show:r.ans}}
  if(b.type=='tf'){const g=tfGuess(res,stem);if(!g||!g.ans)return{src,conf:'none'};return{src,conf:'low',ans:g.ans,show:g.ans}}
