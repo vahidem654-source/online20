@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۲</div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۳</div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -2262,12 +2262,12 @@ document.addEventListener('change',e=>{if(e.target.id!='ls_dvc'||!lastDv)return;
  const GRE=/^(.*?)[\s\-–—:،|]*((?:درس|فصل|بخش|واحد)\s*[\d۰-۹]+.*)$/;
  const grp=n=>{const m=GRE.exec(String(n).trim());return m&&m[1].trim()?{g:m[1].trim(),l:m[2].trim()}:{g:'',l:String(n)}};
  const structure=names=>{const cnt={};names.forEach(n=>{const g=grp(n).g;if(g)cnt[g]=(cnt[g]||0)+1});const G={},flat=[];names.forEach(n=>{const k=grp(n);if(k.g&&cnt[k.g]>=2)(G[k.g]=G[k.g]||[]).push({n,l:k.l});else flat.push({n,l:n})});return{G,flat}};
- const st=document.createElement('style');st.textContent='.fdg{margin:8px 0;border:2px solid var(--ac,var(--ln));border-radius:12px;overflow:hidden}.fdg>summary{cursor:pointer;padding:10px 12px;background:var(--cd);font-weight:800;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.fdg>summary .fdn{flex:1;min-width:120px}.fdg>.fdgi{padding:2px 6px 6px}.fdg>.fdgi.r{padding:8px}.fdrec{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.fdrec button{padding:3px 10px;font-size:.9em}.pkg{margin:6px 0;border:1.5px solid var(--ln);border-radius:12px;overflow:hidden}.pkg>summary{cursor:pointer;padding:9px 12px;background:var(--cd);font-weight:700}.pkg .pki{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.pksr{width:100%;margin:6px 0}#bstk #bc{flex-direction:column;flex-wrap:nowrap;overflow-x:hidden;overflow-y:auto;max-height:32vh;gap:4px}#bstk #bc>*{flex:0 0 auto;white-space:normal;width:100%;box-sizing:border-box}#bstk #bc button{white-space:nowrap}#bstk #bc .pksr{margin:0}';document.head.appendChild(st);
+ const st=document.createElement('style');st.textContent='.fdg{margin:8px 0;border:2px solid var(--ac,var(--ln));border-radius:12px;overflow:hidden}.fdg>summary{cursor:pointer;padding:10px 12px;background:var(--cd);font-weight:800;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.fdg>summary .fdn{flex:1;min-width:120px}.fdg>.fdgi{padding:2px 6px 6px}.fdg>.fdgi.r{padding:8px}.fdrec{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.fdrec button{padding:3px 10px;font-size:.9em}.pkg{margin:6px 0;border:1.5px solid var(--ln);border-radius:12px;overflow:hidden}.pkg>summary{cursor:pointer;padding:9px 12px;background:var(--cd);font-weight:700}.pkg .pki{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.pksr{width:100%;margin:6px 0}#bstk{position:static!important;border-bottom:0!important}#bstk #bc{flex-wrap:nowrap;overflow:visible;gap:6px;align-items:center}#bstk #bc>*{flex:0 0 auto}#bstk #bc .bkcur{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start;font-weight:700}#bstk #ba{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bstk #ba>*{flex:none;white-space:nowrap}#top{transition:transform .2s}#top.tophide{transform:translateY(-101%)}';document.head.appendChild(st);
  function pickHtml(o){const q=(o.q||'').trim(),L=o.names.filter(x=>!q||x.includes(q)),S=structure(L),rec=q?[]:o.rec.filter(x=>o.names.includes(x)).slice(0,5);
   let h=`<h3>${o.title}</h3><input class="pksr" id="${o.sid}" placeholder="🔎 جست‌وجو (مثلاً یازدهم یا ناحیه)…" value="${esc(q)}">`;
   if(o.extra)h+=`<div class="r">${o.extra}</div>`;
   if(rec.length)h+=`<div class="fdrec"><small>🕘 اخیر:</small>${rec.map(x=>o.btn(x,x,'p')).join('')}</div>`;
-  Object.keys(S.G).forEach(g=>{h+=`<details class="pkg" ${q?'open':''}><summary>📚 ${esc(g)} (${fa(S.G[g].length)})</summary><div class="pki">${S.G[g].map(x=>o.btn(x.n,x.l,'')).join('')}</div></details>`});
+  Object.keys(S.G).forEach(g=>{h+=`<details class="pkg" ${q||S.G[g].some(x=>x.n==o.cur)?'open':''}><summary>📚 ${esc(g)} (${fa(S.G[g].length)})</summary><div class="pki">${S.G[g].map(x=>o.btn(x.n,x.l,'')).join('')}</div></details>`});
   if(S.flat.length)h+=`<div class="r">${S.flat.map(x=>o.btn(x.n,x.n,'')).join('')}</div>`;
   if(!L.length)h+='<div class="em">چیزی پیدا نشد</div>';
   return h+o.foot}
@@ -2281,19 +2281,19 @@ document.addEventListener('change',e=>{if(e.target.id!='ls_dvc'||!lastDv)return;
  // ---- بانک: لیست درس‌ها
  let bcq='';
  bkChips=function(){if(BK.s=='_none'&&!bank.some(b=>!b.subj))BK.s='';
-  const n=v=>bank.filter(b=>v==''?1:v=='_none'?!b.subj:b.subj==v).length,c=(v,t)=>`<button data-a="bsel" data-i="${esc(v)}" class="${BK.s==v?'p':''}">${esc(t)} (${fa(n(v))})</button>`;
-  const all=subjects(),q=bcq.trim(),L=all.filter(x=>!q||x.includes(q)),S=structure(L),rec=q?[]:recGet('bk').filter(x=>all.includes(x)).slice(0,5);
-  let h=all.length>6?`<input class="pksr" id="bcs" placeholder="🔎 جست‌وجوی درس…" value="${esc(bcq)}">`:'';
-  h+='<div class="r">'+c('','همه')+(bank.some(b=>!b.subj)?c('_none','بدون درس'):'')+'</div>';
-  if(rec.length)h+=`<div class="fdrec"><small>🕘 اخیر:</small>${rec.map(x=>c(x,x)).join('')}</div>`;
-  Object.keys(S.G).forEach(g=>{const arr=S.G[g],tot=arr.reduce((s,o)=>s+n(o.n),0),op=q||arr.some(o=>o.n==BK.s);h+=`<details class="fdg" data-bg="${esc(g)}" ${op?'open':''}><summary><span class="fdn">📚 ${esc(g)}</span><small>${fa(arr.length)} درس · ${fa(tot)} سؤال</small></summary><div class="fdgi r">${arr.map(o=>c(o.n,o.l)).join('')}</div></details>`});
-  if(S.flat.length)h+='<div class="r">'+S.flat.map(o=>c(o.n,o.n)).join('')+'</div>';
-  $('#bc').innerHTML=h;const ba=$('#ba');if(ba)ba.innerHTML='<button data-a="bnew">＋ درس جدید</button><button data-a="bpaste">📋 چسباندن گروهی</button><button data-a="bgen">🎲 ساخت آزمون از بانک</button>'+(BK.s&&BK.s!='_none'?'<button data-a="bren">✎ نام درس</button><button data-a="bdsub">🗑 حذف درس</button>':'')+(BK.s=='_none'?'<button data-a="bdall">🗑 حذف همه‌ی سؤال‌های «بدون درس»</button>':'')};
- // ---- آزمون: انتقال به پوشه
+  const n=v=>bank.filter(b=>v==''?1:v=='_none'?!b.subj:b.subj==v).length,lab=BK.s==''?'همه‌ی درس‌ها':BK.s=='_none'?'بدون درس':BK.s;
+  $('#bc').innerHTML=`<button class="bkcur p" data-bkp="open">📂 ${esc(lab)} (${fa(n(BK.s))}) ▾</button>`+(BK.s?'<button data-bkp="clr" title="نمایش همه‌ی درس‌ها">✕</button>':'');
+  const ba=$('#ba');if(ba)ba.innerHTML='<button data-a="bnew">＋ درس جدید</button><button data-a="bpaste">📋 چسباندن گروهی</button><button data-a="bgen">🎲 ساخت آزمون از بانک</button>'+(BK.s&&BK.s!='_none'?'<button data-a="bren">✎ نام درس</button><button data-a="bdsub">🗑 حذف درس</button>':'')+(BK.s=='_none'?'<button data-a="bdall">🗑 حذف همه‌ی سؤال‌های «بدون درس»</button>':'')};
+ function bkPick(q){const n=v=>bank.filter(b=>v==''?1:v=='_none'?!b.subj:b.subj==v).length,all=subjects();
+  showM(pickHtml({title:'کدام درس؟',names:all,q,sid:'bkpq',rec:recGet('bk'),cur:BK.s,
+   btn:(nm,l,c)=>`<button class="${c}${nm==BK.s?' p':''}" data-bkp="sel" data-v="${esc(nm)}">${esc(l)} (${fa(n(nm))})</button>`,
+   extra:`<button class="${BK.s==''?'p':''}" data-bkp="sel" data-v="">همه (${fa(n(''))})</button>`+(bank.some(b=>!b.subj)?`<button class="${BK.s=='_none'?'p':''}" data-bkp="sel" data-v="_none">بدون درس (${fa(n('_none'))})</button>`:''),
+   foot:'<button data-x="cl">بستن</button>'}))}
+// ---- آزمون: انتقال به پوشه
  const exFolders=()=>{const a=rd(FK,[]).slice();exams.forEach(e=>{if(e.fd&&!a.includes(e.fd))a.push(e.fd)});return a};
  let pickId='';
  function fdPick(id,q){const x=exams.find(k=>k.id==id);if(!x)return;pickId=id;const all=exFolders();
-  showM(pickHtml({title:'انتقال آزمون به پوشه',names:all,q,sid:'pkfq',rec:recGet('ex'),
+  showM(pickHtml({title:'انتقال آزمون به پوشه',names:all,q,cur:x.fd,sid:'pkfq',rec:recGet('ex'),
    btn:(n,l,c)=>`<button class="${c}" data-fdp="${esc(n)}">${esc(l)}${n==x.fd?' ✓':''}</button>`,
    extra:'<button data-fdp="__none">بدون پوشه</button><button data-fdp="__new">＋ پوشه‌ی جدید…</button>',
    foot:'<button data-fdp="__back">بازگشت</button>'}))}
@@ -2311,11 +2311,12 @@ document.addEventListener('change',e=>{if(e.target.id!='ls_dvc'||!lastDv)return;
   if(rec.length){const r=document.createElement('div');r.className='fdrec';r.innerHTML='<small>🕘 اخیر:</small>'+rec.map(n=>`<button data-fdgo="${esc(n)}">${esc(n)}</button>`).join('');const t=w.querySelector('.fdtop');if(t)t.after(r)}
   const si=$('#fdsr');if(si)si.placeholder='🔎 جست‌وجوی پوشه یا آزمون…'}
  const _m3=mExams;mExams=function(){_m3.apply(this,arguments);try{post()}catch(e){console.error(e)}};
+ let ly=0;window.addEventListener('scroll',()=>{const tp=$('#top');if(!tp)return;const y=window.scrollY||0;if(T=='bk'&&y>140&&y>ly+8)tp.classList.add('tophide');else if(y<ly-8||y<=140||T!='bk')tp.classList.remove('tophide');ly=y},{passive:true});
  document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('fdg')&&d.dataset.g&&!(($('#fdsr')||{}).value)){const o=rd(OK,{});o['g:'+d.dataset.g]=d.open;wr(OK,o)}},true);
  document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;
   if(t.id=='pksq'){keep('pksq',()=>subjPick(t.value))}
   else if(t.id=='pkfq'){keep('pkfq',()=>fdPick(pickId,t.value))}
-  else if(t.id=='bcs'){bcq=t.value;keep('bcs',()=>bkChips())}
+  else if(t.id=='bkpq'){keep('bkpq',()=>bkPick(t.value))}
   else if(t.id=='fdsr'){const q=t.value.trim(),w=$('#fdw');if(!w)return;
    if(q)w.querySelectorAll('details.fdb').forEach(d=>{if((d.dataset.fn||'').includes(q)){d.style.display='';d.open=true;d.querySelectorAll('.it').forEach(it=>it.style.display='')}});
    const op=rd(OK,{});w.querySelectorAll('details.fdg').forEach(G=>{const any=[...G.querySelectorAll('details.fdb')].some(d=>d.style.display!='none');if(q){G.style.display=any?'':'none';G.open=any}else{G.style.display='';G.open=('g:'+G.dataset.g) in op?!!op['g:'+G.dataset.g]:G.open}})}});
@@ -2323,6 +2324,7 @@ document.addEventListener('change',e=>{if(e.target.id!='ls_dvc'||!lastDv)return;
   if(b=t.closest('button[data-x=bs]')){if(+b.dataset.n>=0){const s=subjects()[+b.dataset.n];if(s)recAdd('bk',s)}}
   else if(b=t.closest('button[data-x=bsn]')){const v=(($('#ns')||{}).value||'').trim();if(v)recAdd('bk',v)}
   else if(b=t.closest('button[data-a=bsel]')){if(b.dataset.i&&b.dataset.i!='_none')recAdd('bk',b.dataset.i)}
+  else if(b=t.closest('button[data-bkp]')){e.preventDefault();e.stopPropagation();const k=b.dataset.bkp;if(k=='open')bkPick('');else if(k=='clr'){BK.s='';bkChips();bkList()}else if(k=='sel'){BK.s=b.dataset.v;if(BK.s&&BK.s!='_none')recAdd('bk',BK.s);hideM();bkChips();bkList()}}
   else if(b=t.closest('button[data-fdpick]')){e.preventDefault();e.stopPropagation();fdPick(b.dataset.fdpick)}
   else if(b=t.closest('button[data-fdp]')){e.preventDefault();e.stopPropagation();const v=b.dataset.fdp,x=exams.find(k=>k.id==pickId);if(v=='__back'||!x){mExams();return}
    let n=v;if(v=='__new'){n=(prompt('نام پوشه (مثلاً جغرافیا یازدهم درس ۳):')||'').trim();if(!n)return;const a=rd(FK,[]);if(!a.includes(n)){a.push(n);wr(FK,a)}}else if(v=='__none')n='';
