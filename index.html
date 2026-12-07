@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۳</div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۴ <span id="ofl"></span></div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -2993,6 +2993,14 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  const k=b.dataset.sz;if(k=='0')return apply(0);const o=selR();if(!o)return;const c=curPx(o.sel),u=px(o.ed)/base();
  const cu=c/u,st=(k=='+'?(cu>=24?4:1):-(cu>24?4:1))*u;apply({px:Math.max(6*u,Math.min(80*u,c+st))})});
 document.addEventListener('change',e=>{if(e.target.id!='lsz2')return;const v=+e.target.value;if(v){const ed=document.getElementById('ls_h');if(ed)apply({px:v*px(ed)/base()})}e.target.value=''});
+})();
+</script>
+<script>
+(function(){if(!('serviceWorker' in navigator))return;
+const mark=async()=>{try{const el=document.getElementById('ofl');if(!el)return;const ks=await caches.keys();const k=ks.find(x=>x.startsWith('ao'));if(!k)return;const n=(await (await caches.open(k)).keys()).length;if(n>=8&&navigator.serviceWorker.controller){el.textContent='• ✅ آماده‌ی کار بدون اینترنت';el.style.color='#1E9E78'}else{el.textContent='• ⏳ در حال ذخیره برای کار آفلاین…'}}catch(e){}};
+navigator.serviceWorker.register('sw.js').then(()=>{mark();setTimeout(mark,3000);setTimeout(mark,9000)}).catch(()=>{});
+navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(mark,1500));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
 </script>
 </body></html>
