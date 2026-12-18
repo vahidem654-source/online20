@@ -1,4 +1,4 @@
-const C='ao137';
+const C='ao138';
 const ASSETS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','lib/docx.js','lib/pdf.min.mjs','lib/pdf.worker.min.mjs'];
 async function ensure(c){for(let t=0;t<3;t++){const miss=[];for(const u of ASSETS){if(!(await c.match(u)))miss.push(u)}if(!miss.length)return;await Promise.all(miss.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok?c.put(u,r):0).catch(()=>{})))}}
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>ensure(c)).then(()=>self.skipWaiting())));

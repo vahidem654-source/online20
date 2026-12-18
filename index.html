@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۷ <span id="ofl"></span></div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۸ <span id="ofl"></span></div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -836,7 +836,30 @@ function parseBlocks(txt){
  return{blocks:blocks.filter(b=>b.stem.join('').trim()||b.opts.length),pre:pre.join(' ')}}
 const hasParen=t=>[...t.matchAll(/\(([^()]{1,80})\)/g)].some(m=>{const p=m[1].split(/\s*[-–—_ـ،\/|]\s*|\s+یا\s+/).map(x=>x.trim());return p.length>=2&&p.every(x=>x&&x.length<=30)});
 const parenAnsOk=(b,t)=>{const a=nzb(String(b.ans||'').replace(/[.؛;،]+$/,''));if(!a)return true;if(a.length>40)return false;for(const m of t.matchAll(/\(([^()]{1,80})\)/g)){const p=m[1].split(/\s*[-–—_ـ،\/|]\s*|\s+یا\s+/).map(x=>nzb(x.trim())).filter(Boolean);if(p.length>=2&&p.some(x=>x==a||a.includes(x)||x.includes(a)))return true}return false};
-function ident(b){const t=b.stem.join(' ');if(b.opts.length>=2)return'mc';if(b.tab.length>=2)return'match';if(b.hint=='tf'&&!R_DOTS().test(b.stem.join(' ')))return'tf';if(TFRE.test(t)||/^(?:صحیح|درست|غلط|نادرست)\s*$/.test(b.ans))return'tf';if(R_DOTS().test(t))return'blank';if(hasParen(t)&&parenAnsOk(b,t))return'paren';return'desc'}
+// ---- v137: تشخیص «مرتب‌سازی» و «جای‌خالی با بانک کلمات» هنگام چسباندن/وارد کردن
+const ORDRE=/شماره\s*گذاری|مرتب\s*کنید|ترتیب\s*(?:درست|صحیح)|به\s*ترتیب\s*(?:مرتب|شماره)|از\s*قدیم\s*به\s*جدید\s*(?:مرتب|شماره)/,EMPTYP=/^\s*\(\s*[0-9۰-۹]{0,2}\s*\)\s*(?=\S)/,SEPW=/\s+[-–—ـ•●|]\s+|\s*[،;؛|●•←→]\s*|\s{2,}|\t/;
+function ordInfo(b){const st=b.stem,t=st.join(' ');let items=null,head=null;
+ const pl=st.slice(1).filter(l=>EMPTYP.test(l));if(pl.length>=2){items=pl.map(l=>l.replace(EMPTYP,'').trim());head=st.filter((l,i)=>i==0||!EMPTYP.test(l)).join(' ')}
+ else if(b.opts.length>=2&&ORDRE.test(t)&&!b.opts.some(o=>/^\s*[*✓✔√]|[*✓✔√]\s*$/.test(o))&&!b.opts.some(o=>R_DOTS().test(o))){items=b.opts.map(o=>o.trim());head=t}
+ else if(!b.opts.length&&ORDRE.test(t)){const i=t.search(/[:：]/);if(i>0){const tk=t.slice(i+1).split(/\s+[-–—ـ•●|]\s+|\s*[،؛|●•←→]\s*/).map(x=>x.trim()).filter(Boolean);if(tk.length>=3&&tk.every(x=>x.length<=40)){items=tk;head=t.slice(0,i+1)}}}
+ if(!items||items.length<2||items.length>10)return null;return{items,head}}
+function ordBuild(b){const o=ordInfo(b);if(!o)return null;const D=o.items,n=D.length,a=String(b.ans||'').trim();let parts=null;
+ if(a){const tk=a.split(/\s*[←→>،,؛;]\s*|\s+[-–—ـ]\s+|\s{2,}/).map(x=>x.trim().replace(/[.]+$/,'')).filter(Boolean);
+  if(tk.length==n&&tk.every(x=>D.some(d=>nzb(d)==nzb(x)))&&new Set(tk.map(nzb)).size==n)parts=tk.map(x=>D.find(d=>nzb(d)==nzb(x)));
+  if(!parts){const nums=[...dg(a).matchAll(/[0-9]+/g)].map(m=>+m[0]);if(nums.length==n&&new Set(nums).size==n&&nums.every(v=>v>=1&&v<=n)&&!/[آ-ی]/.test(a.replace(/[،؛\s]/g,''))){parts=Array(n);nums.forEach((v,k)=>parts[v-1]=D[k])}}
+  if(!parts){const lb=[...a.matchAll(/(?:^|[\s،؛,\-–])\(?\s*(الف|ب|ج|پ|ت|ث|د|هـ|ه|و|ز|ح|[a-fA-F])\s*\)?(?=$|[\s،؛,\-–.])/g)].map(m=>m[1]),ix=lb.map(l=>{for(let k=0;k<n;k++)if(labOk(l,k))return k;return -1});if(lb.length==n&&ix.every(v=>v>=0)&&new Set(ix).size==n)parts=ix.map(k=>D[k])}}
+ const ok=!!parts;if(!parts)parts=D.slice();const perm=D.map(d=>parts.indexOf(d));
+ return{head:o.head,parts,perm:permOk(perm,n)?perm:null,ok}}
+function bankBuild(b){const O=b.opts;if(!O.length)return null;const dl=O.filter(x=>R_DOTS().test(x)||x.includes('{{}}'));if(dl.length<Math.ceil(O.length*.6))return null;
+ const t0=b.stem[0]||'',box=b.stem.slice(1).filter(l=>!EMPTYP.test(l)),stemT=b.stem.join(' ');if(!box.length&&!/کادر|بانک|کلمات|واژه/.test(stemT))return null;
+ const lines=O.map(o=>{let f=1;const tx=o.replace(R_DOTS(),m=>f--?m:'{{}}').trim();return{t:tx,w:''}}),n=lines.length,a=String(b.ans||'').trim();
+ if(a){const re=/(?:^|\s)\(?\s*(الف|ب|ج|پ|ت|ث|د|هـ|ه|و|ز|ح|ط|ی)\s*[\)\.:\-–]\s*/g,ms=[...a.matchAll(re)];let ok=false;
+  if(ms.length>=n){ms.forEach((m,i)=>{const w=a.slice(m.index+m[0].length,i+1<ms.length?ms[i+1].index:undefined).trim().replace(/[،؛;.]+$/,'');for(let k=0;k<n;k++)if(labOk(m[1],k)){lines[k].w=w;break}});ok=true}
+  if(!ok){const tk=a.split(/\s*[،؛;]\s*|\s+-\s+|\s{2,}/).map(x=>x.trim().replace(/[.]+$/,'')).filter(Boolean);tk.slice(0,n).forEach((w,k)=>lines[k].w=w)}}
+ const ans=new Set(lines.map(l=>nzb(l.w)).filter(Boolean));let tk=box.join('  ').split(SEPW).map(x=>x.trim()).filter(Boolean);
+ if(tk.length<n&&box.length==1&&!SEPW.test(box[0]))tk=box[0].split(/\s+/).filter(Boolean);
+ const extra=tk.filter(x=>x&&!ans.has(nzb(x)));return{head:t0,lines,extra:a?extra:[],words:tk}}
+function ident(b){const t=b.stem.join(' ');if(ordInfo(b))return'order';if(bankBuild(b))return'bank';if(b.opts.length>=2)return'mc';if(b.tab.length>=2)return'match';if(b.hint=='tf'&&!R_DOTS().test(b.stem.join(' ')))return'tf';if(TFRE.test(t)||/^(?:صحیح|درست|غلط|نادرست)\s*$/.test(b.ans))return'tf';if(R_DOTS().test(t))return'blank';if(hasParen(t)&&parenAnsOk(b,t))return'paren';return'desc'}
 const MK=/^\s*[*✓✔√]\s*|\s*[*✓✔√]\s*$/g;
 function mcOk(b){let ok=b.opts.findIndex(o=>MK.test(o));MK.lastIndex=0;if(ok<0&&b.ans){const a=b.ans.trim(),m=a.match(new RegExp('^(?:گزینه\\s*)?\\(?\\s*'+LAB+'\\s*\\)?\\s*$'));if(m){for(let k=0;k<b.opts.length;k++)if(labOk(m[1],k)){ok=k;break}}if(ok<0)ok=b.opts.findIndex(o=>nzb(o.replace(MK,''))==nzb(a))}return ok}
 function matchItem(b,t){const A=[],B=[];const cl=x=>x.replace(/^[0-9۰-۹٠-٩]+\s*[\.\)\-]\s*/,'');if(b.mA){b.mA.forEach(x=>A.push(cl(x)));b.mB.forEach(x=>B.push(x.replace(/^\(\s*\)\s*|^(?:الف|ب|ج|د|ه)\s*[\.\)\-]\s*/,'')))}else (b.tab.length>2&&/^ستون/.test(String(b.tab[0][0]).replace(/\s+/g,''))?b.tab.slice(1):b.tab).forEach(c=>{A.push(c[0].replace(/^[0-9۰-۹٠-٩]+\s*[\.\)\-]\s*/,''));if(c.length>1)B.push(c[c.length-1].replace(/^\(\s*\)\s*|^(?:الف|ب|ج|د|ه)\s*[\.\)\-]\s*/,''))});
@@ -850,6 +873,8 @@ function mkItem0(b){const t=b.stem.join(' ').trim(),id=uid(),ty=b.type;
  if(ty=='blank'){const n=(t.match(R_DOTS())||[]).length,an=b.ans?b.ans.split(/[،;؛]|\s+-\s+/).map(x=>x.trim()):[];return{id,type:'blank',html:imgH(esc(t)),blanks:Array.from({length:n},(_,i)=>an[i]||'')}}
  if(ty=='paren')return{id,type:'paren',html:imgH(esc(t)),ans:b.ans.trim()};
  if(ty=='match')return matchItem(b,t);
+ if(ty=='order'){const r=ordBuild(b);if(r)return ordFix({id,type:'order',html:imgH(esc(r.head)),parts:r.parts,perm:r.perm})}
+ if(ty=='bank'){const r=bankBuild(b);if(r)return bankFix({id,type:'bank',html:imgH(esc(r.head)),lines:r.lines,extra:r.extra,perm:null})}
  return{id,type:'desc',html:imgH(esc(t)+(b.opts.length?'<br>'+b.opts.map(esc).join('<br>'):'')),ans:imgH(esc(b.ans||'')),lines:0}}
 
 // ---- v108: درون‌ریز برگه‌ی امتحانی (جدول ردیف / سؤالات / بارم)
@@ -912,6 +937,8 @@ function parseExam(txt){const L=txt.replace(/\r/g,'').split('\n'),Q=[],K={};let 
 let PB=[],PRE='';
 const pinfo=b=>{const t=b.type;if(t=='mc'){const k=mcOk(b);return fa(b.opts.length)+' گزینه'+(k>=0?' · پاسخ: '+fa(k+1):' · پاسخ مشخص نشد')}if(t=='tf')return b.ans?'پاسخ: '+b.ans:'پاسخ مشخص نشد (پیش‌فرض: صحیح)';
  if(t=='blank'){const n=(b.stem.join(' ').match(R_DOTS())||[]).length;return fa(n)+' نقطه‌چین'+(b.ans?'':' · پاسخ مشخص نشد')}if(t=='paren')return b.ans?'پاسخ: '+b.ans:'پاسخ مشخص نشد';
+ if(t=='order'){const r=ordBuild(b);return r?fa(r.parts.length)+' جزء'+(r.ok?' · ترتیب درست از «پاسخ» خوانده شد':' · پاسخ مشخص نشد؛ بعد از افزودن ترتیب درست را اصلاح کن'):'ساختار مرتب‌سازی پیدا نشد'}
+ if(t=='bank'){const r=bankBuild(b);return r?fa(r.lines.length)+' جمله · '+fa(r.words.length)+' کلمه در کادر'+(r.lines.every(l=>l.w)?'':' · پاسخ مشخص نشد'):'ساختار بانک کلمات پیدا نشد'}
  if(t=='match')return b.tab.length>=2?fa(b.tab.length)+' ردیف · پاسخ‌ها را بررسی کن':'ساختار وصل‌کردنی پیدا نشد';return''};
 function drawPB(){const el=$('#pv2');if(!el)return;el.innerHTML=PB.length?`<h3 style="margin-top:12px">${fa(PB.length)} سؤال تشخیص داده شد</h3><small>نوع هر سؤال را اگر لازم بود عوض کن و تیک سؤال‌های نخواسته را بردار.</small>`+
  PB.map((b,i)=>`<div class="it" style="display:block"><div class="r" style="margin:0;align-items:center"><label><input type="checkbox" data-pi="${i}" ${b.on?'checked':''}> <b>${fa(i+1)}</b>${b.gn!=null?` <small>(سؤال ${fa(b.gn)}${b.gs?' · بارم کل '+sf(b.gs):''})</small>`:''}</label><select data-pt="${i}">${Object.entries(TN).map(([k,v])=>`<option value="${k}" ${b.type==k?'selected':''}>${v}</option>`).join('')}</select><small>${pinfo(b)}</small></div><div style="color:var(--mu);margin-top:4px">${esc(b.stem.join(' ').replace(/⟦img\d+⟧/g,'🖼').slice(0,140))}${/⟦img\d+⟧/.test(b.stem.join(' ')+' '+(b.ans||''))?' <b>🖼 شکل دارد</b>':''}</div></div>`).join('')+
