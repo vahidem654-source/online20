@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۹ <span id="ofl"></span></div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۴۰ <span id="ofl"></span></div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -1128,22 +1128,26 @@ const preChk=()=>{const r=checkExam(ex);if(r.E.length)toast(fa(r.E.length)+' خ�
 // ---- build an exam from the bank
 const TORD=['tf','mc','blank','paren','match','desc','order','bank'];
 function gSel(){const sel=$$('.gs:checked').map(x=>x.value);return bank.filter(b=>sel.includes(b.subj||''))}
-function gAvail(){const l=gSel();$$('.ga').forEach(e=>{e.textContent=' از '+fa(l.filter(b=>b.item.type==e.dataset.t).length)+' موجود'})}
+function gAvail(){const l=gSel(),pl=$('#gpl')&&$('#gpl').checked,sv=$$('.gs:checked').map(x=>x.value).filter((v,i,a)=>a.indexOf(v)==i);$$('.ga').forEach(e=>{const n=l.filter(b=>b.item.type==e.dataset.t).length;let t=' از '+fa(n)+' موجود';if(pl&&sv.length>1){const mn=Math.min(...sv.map(v=>l.filter(b=>b.item.type==e.dataset.t&&(b.subj||'')==v).length));t+=' (کمترین موجودی در یک درس: '+fa(mn)+')'}e.textContent=t})}
 function mGen(){if(!bank.length)return toast('بانک سؤال خالی است');const subs=subjects(),has=bank.some(b=>!b.subj);
  showM(`<h3>ساخت آزمون از بانک سؤال</h3><small>سؤال‌ها تصادفی انتخاب می‌شوند؛ سؤال‌هایی که کمتر در آزمون‌ها استفاده شده‌اند اولویت دارند.</small>
  <label>از کدام درس‌ها؟</label><div class="r">${subs.map(s=>`<label><input type="checkbox" class="gs" value="${esc(s)}"> ${esc(s)}</label>`).join('')}${has?'<label><input type="checkbox" class="gs" value=""> بدون درس</label>':''}</div>
- <label>چند سؤال از هر نوع؟</label>${TORD.map(t=>`<div class="orow"><span style="min-width:150px">${TN[t]}</span><input type="number" min="0" class="gn" data-t="${t}" value="0" style="width:80px"><small class="ga" data-t="${t}"></small></div>`).join('')}
+ <label>چند سؤال از هر نوع؟</label><div class="r"><label><input type="checkbox" id="gpl" checked> 📚 این تعداد برای <b>هر درس جداگانه</b> حساب شود (مثلاً ۳ تصحیح‌غلط از هر درسِ انتخاب‌شده؛ سؤال‌های هم‌نوع از همه‌ی درس‌ها زیر هم می‌آیند)</label></div>${TORD.map(t=>`<div class="orow"><span style="min-width:150px">${TN[t]}</span><input type="number" min="0" class="gn" data-t="${t}" value="0" style="width:80px"><small class="ga" data-t="${t}"></small></div>`).join('')}
  <div class="r"><label><input type="radio" name="gd" value="new" checked> ساخت آزمون جدید</label><label><input type="radio" name="gd" value="add"> افزودن به آزمون فعلی</label></div>
  <div class="r" style="align-items:center"><label><input type="checkbox" id="gb"> بارم‌ها را از نو بین سؤال‌ها مساوی تقسیم کن (در غیر این صورت بارم‌هایی که در بانک گذاشته‌ای حفظ می‌شود). جمع بارم:</label><input type="number" id="gbt" value="20" min="1" step="0.25" style="width:80px"></div>
  <div class="ft"><button class="p" data-x="bgo">🎲 ساخت</button><button data-x="cl">بستن</button></div>`);gAvail()}
 function genGo(){const l=gSel(),picked=[];let short=0;
  const dd=$('#gdd')&&$('#gdd').checked,SM=dd?simMaker():null;if(dd&&document.querySelector('input[name=gd]:checked').value=='add')ex.rows.forEach(r=>r.items.forEach(it=>SM.add(it)));
- for(const t of TORD){const want=+($('.gn[data-t='+t+']').value)||0;if(!want)continue;const pool=shufA(l.filter(b=>b.item.type==t)).sort((a,b)=>(a.u||0)-(b.u||0));let got=0;for(const b of pool){if(got>=want)break;if(dd&&SM.sim(b.item))continue;picked.push(b);got++;if(dd)SM.add(b.item)}if(got<want)short+=want-got}
+ const pl=$('#gpl')&&$('#gpl').checked,sv=$$('.gs:checked').map(x=>x.value).filter((v,i,a)=>a.indexOf(v)==i),shortL=[];
+ for(const t of TORD){const want=+($('.gn[data-t='+t+']').value)||0;if(!want)continue;
+  const takeFrom=(arr,w,lab)=>{const pool=shufA(arr).sort((a,b)=>(a.u||0)-(b.u||0));let got=0;for(const b of pool){if(got>=w)break;if(dd&&SM.sim(b.item))continue;picked.push(b);got++;if(dd)SM.add(b.item)}if(got<w){short+=w-got;if(lab!=null)shortL.push(TN[t]+' — '+(lab||'بدون درس')+': '+fa(got)+' از '+fa(w))}};
+  const ty=l.filter(b=>b.item.type==t);
+  if(pl&&sv.length>1)sv.forEach(v=>takeFrom(ty.filter(b=>(b.subj||'')==v),want,v));else takeFrom(ty,want,null)}
  if(!l.length)return toast('اول یک یا چند درس را تیک بزن');if(!picked.length)return toast('تعداد سؤال‌ها را مشخص کن');
  const rows=picked.map(b=>{b.u=(b.u||0)+1;put('bank',b);const it=clone(b.item);it.id=uid();it.bk=b.id;return{id:uid(),title:'',score:0,items:[it]}});
  if(document.querySelector('input[name=gd]:checked').value=='new'){ex={id:uid(),title:'آزمون تصادفی',rows,t:Date.now()};exams.push(ex);localStorage.ao_cur=ex.id;put('exams',ex)}else ex.rows.push(...rows);
  if($('#gb').checked)autoBarem(ex,+$('#gbt').value||20,'item');
- persist();hideM();T='ex';render();toast(fa(rows.length)+' سؤال اضافه شد'+(short?' ('+fa(short)+' سؤال کمتر از درخواست، چون سؤال غیرتکراری کافی در بانک نبود)':''))}
+ persist();hideM();T='ex';render();toast(fa(rows.length)+' سؤال اضافه شد'+(short?' ('+fa(short)+' سؤال کمتر از درخواست، چون سؤال غیرتکراری کافی در بانک نبود'+(shortL.length?': '+shortL.slice(0,4).join('؛ ')+(shortL.length>4?' ...':''):'')+')':''))}
 // ---- answer key and student bubble sheet
 function keyAns(it){if(it.type=='order'){ordFix(it);return it.perm.map(q=>fa(q+1)).join('، ')}if(it.type=='bank')return(it.lines||[]).map(l=>String(l.w||'').split('|')[0]).join('، ');if(it.type=='tf')return it.ok?'صحیح':'غلط';if(it.type=='mc')return fa((it.ok||0)+1);if(it.type=='blank')return(it.blanks||[]).filter(Boolean).join('، ')||'—';if(it.type=='paren')return it.ans||'—';
  if(it.type=='match')return(it.B||[]).map((_,j)=>{const i=(it.map||[]).indexOf(j);return i>=0?fa(i+1):'—'}).join('، ');return'تشریحی'}
@@ -1172,7 +1176,7 @@ $('#md').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(x=='ckgo'){hideM();T='ex';render();flash('i_'+n)}
  else if(x=='ckbar'){const t=+$('#ck_t').value,m=(document.querySelector('input[name=ckm]:checked')||{}).value||'row';if(!(t>0))return toast('جمع بارم را بنویس');if(!autoBarem(ex,t,m))return toast('تعداد سؤال‌ها از جمع بارم بیشتر است (هر سؤال حداقل ۰٫۲۵)');persist();render();mCheck();toast('جمع بارم '+sf(t)+' شد')}
  else if(x=='bgo')genGo()});
-$('#md').addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('gs'))gAvail()});
+$('#md').addEventListener('change',e=>{if(e.target.id=='gpl'||(e.target.classList&&e.target.classList.contains('gs')))gAvail()});
 
 // ================= CLASS LISTS (ROSTER) AND ABSENTEES =================
 const ROS=()=>{try{return JSON.parse(localStorage.ao_ros||'[]')}catch(e){return[]}},rosSave=a=>{localStorage.ao_ros=JSON.stringify(a);cfgTouch('ao_ros')};
