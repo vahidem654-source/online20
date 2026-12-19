@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۸ <span id="ofl"></span></div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۳۹ <span id="ofl"></span></div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -617,7 +617,7 @@ const vOl=()=>{const GC=colInit(),o=olv(),j=jalaaliToday(),S=o.s||{jy:j.jy,jm:j.
  <div class="r"><button data-a="gcopy">📋 کپی کد اسکریپت</button></div>
  <div class="r"><button data-a="gexp">📤 کپی «کد اتصال» (برای گوشی یا دستگاه دیگر)</button></div>
  <div class="r"><input id="g_imp" style="flex:1;min-width:0;direction:ltr" placeholder="کد اتصال را اینجا بچسبان"><button data-a="gimp">📥 وارد کردن</button></div>
- <div class="r"><label><input type="checkbox" id="sy_on" ${localStorage.ao_sync==='1'?'checked':''}> همگام‌سازی خودکار آزمون‌ها بین دستگاه‌ها (کامپیوتر و گوشی)</label></div>
+ <div class="r"><label><input type="checkbox" id="sy_on" ${SYN()?'checked':''}> همگام‌سازی خودکار آزمون‌ها بین دستگاه‌ها (کامپیوتر و گوشی)</label></div>
  <div class="r"><button data-a="sysync">🔄 همگام‌سازی همین حالا</button></div><div id="sy_st" style="color:var(--mu)">${esc(localStorage.ao_syst||'')}</div>
  <small style="color:var(--mu)">لازم است روی هر دو دستگاه «کد اتصال» وارد شده و کد اسکریپت جدید یک‌بار جایگزین و New version شده باشد. حذف آزمون روی یک دستگاه روی دستگاه دیگر هم اثر می‌کند. اگر یک آزمون را همزمان روی دو دستگاه تغییر بدهی، هر دو نسخه نگه داشته می‌شود.</small>
  <small style="color:var(--mu)">روی دستگاه دوم لازم نیست کد اسکریپت را دوباره بچسبانی یا Deploy کنی؛ فقط «کد اتصال» را همان‌جا وارد کن. این کد محرمانه است؛ فقط برای خودت بفرست.</small>
@@ -1023,14 +1023,19 @@ function pgStyle(off){const o=document.getElementById('pgs');if(o)o.remove();if(
 $('#v').addEventListener('change',e=>{if(e.target.id=='pns'){ex.pn=e.target.value;persist()}});
 // ================= SYNC EXAMS BETWEEN DEVICES (same Google Sheet) =================
 let syT=0,syBusy=false,syLast=0;
-const SYN=()=>localStorage.ao_sync==='1',syStat=t=>{localStorage.ao_syst=t;const e=$('#sy_st');if(e)e.textContent=t};
-const syCall=async(q,body)=>{const C=COL();if(!C.u)throw new Error('nourl');
- const r=body?await fetch(C.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,ak:C.ak})}):await fetch(C.u+'?k='+C.ak+'&'+q),j=await r.json();
+const SYN=()=>{const v=localStorage.ao_sync;return v==='1'||(v==null&&!!COL().u)},syStat=t=>{localStorage.ao_syst=t;const e=$('#sy_st');if(e)e.textContent=t};
+const syCall=async(q,body,keep)=>{const C=COL();if(!C.u)throw new Error('nourl');
+ const r=body?await fetch(C.u,{method:'POST',keepalive:!!keep,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,ak:C.ak})}):await fetch(C.u+'?k='+C.ak+'&'+q),j=await r.json();
  if(!j.ok){throw new Error(j.e==='a'?'oldscript':j.e==='key'?'key':(j.e||'x'))}return j};
-const syncSoon=()=>{if(!SYN())return;clearTimeout(syT);syT=setTimeout(()=>syncAll(true),8000)};
+let syRe=0,syFT=0;
+const syncSoon=()=>{if(!SYN())return;clearTimeout(syT);syT=setTimeout(()=>syncAll(true),1500);clearTimeout(syFT);syFT=setTimeout(()=>syFast(),200)};
+// ارسال فوری سؤال‌های تازه‌ی بانک (که هنوز هیچ‌وقت همگام نشده‌اند) بدون انتظار برای همگام‌سازی کامل؛ هنگام خروج از صفحه هم اجرا می‌شود
+async function syFast(keep){if(!SYN()||!COL().u||!db||typeof bank=='undefined')return;const bp=bsPend(),L=bank.filter(b=>!b.st&&!b._fp&&!bp[b.id]);if(!L.length)return;L.forEach(b=>b._fp=1);const q=[...L];
+ try{await Promise.all([0,1,2,3,4,5].map(async()=>{while(q.length){const b=q.shift();try{const m=bm(b),c={...b};delete c.st;delete c._fp;await syCall('',{a:'sput',key:'bank:'+b.id,t:m,del:0,data:await encodeData(c)},keep);b.st=m;await put('bank',b)}catch(e){}finally{delete b._fp}}}))}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)syFast(true)});addEventListener('pagehide',()=>syFast(true));addEventListener('online',()=>syncAll(true));setTimeout(()=>syncAll(true),4000);
 const syPend=()=>{try{return JSON.parse(localStorage.ao_sydel||'[]')}catch(e){return[]}},syPendSet=a=>localStorage.ao_sydel=JSON.stringify(a);
 function syDel(id){if(!SYN())return;syPendSet([...new Set([...syPend(),id])]);syncSoon()}
-async function syncAll(force){if(!SYN()||syBusy||!COL().u||!db)return;if(!force&&Date.now()-syLast<20000)return;syBusy=true;syLast=Date.now();
+async function syncAll(force){if(!SYN()||!COL().u||!db)return;if(syBusy){if(force)syRe=1;return}if(!force&&Date.now()-syLast<20000)return;syBusy=true;syLast=Date.now();
  try{syStat('⏳ در حال همگام‌سازی…');
   for(const id of syPend()){await syCall('',{a:'sput',key:'exam:'+id,t:Date.now(),del:1,data:''});syPendSet(syPend().filter(x=>x!=id))}
   const pend=syPend(),L=await syCall('a=slist'),R={};L.rows.forEach(r=>R[r.key]=r);let ch=0;
@@ -1054,7 +1059,7 @@ async function syncAll(force){if(!SYN()||syBusy||!COL().u||!db)return;if(!force&
   {const bid=localStorage.ao_blank;if(bid){const be=exams.find(k=>k.id==bid);if(be&&!be.rows.length&&be.title==='آزمون جدید'&&!be.st&&exams.length>1){await del('exams',be.id);exams=exams.filter(k=>k.id!=bid);if(ex&&ex.id==bid)ex=exams[0];ch++}if(!be||exams.length>1)localStorage.removeItem('ao_blank')}}
   syStat('✅ آخرین همگام‌سازی: '+new Date().toLocaleTimeString('fa-IR'));
   if(ch){if(!exams.length)newExam();else if(!ex)ex=exams[0];render()}
- }catch(err){syStat(err.message=='oldscript'?'⚠️ کد اسکریپت گوگل قدیمی است؛ «کپی کد اسکریپت» را بزن، جایگزین کن و New version منتشر کن.':err.message=='key'?'⚠️ کلید قبول نشد؛ «کد اتصال» را دوباره وارد کن.':'⚠️ همگام‌سازی انجام نشد (اینترنت یا اتصال).')}finally{syBusy=false}}
+ }catch(err){syStat(err.message=='oldscript'?'⚠️ کد اسکریپت گوگل قدیمی است؛ «کپی کد اسکریپت» را بزن، جایگزین کن و New version منتشر کن.':err.message=='key'?'⚠️ کلید قبول نشد؛ «کد اتصال» را دوباره وارد کن.':'⚠️ همگام‌سازی انجام نشد (اینترنت یا اتصال).')}finally{syBusy=false;if(syRe){syRe=0;setTimeout(()=>syncAll(true),300)}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAll()});setInterval(()=>{if(!document.hidden)syncAll()},120000);
 $('#v').addEventListener('change',e=>{if(e.target.id=='sy_on'){localStorage.ao_sync=e.target.checked?'1':'';if(e.target.checked)syncAll(true);else syStat('همگام‌سازی خاموش است')}});
 $('#v').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a=='sysync'){if(localStorage.ao_sync!=='1'){localStorage.ao_sync='1';const c=$('#sy_on');if(c)c.checked=true}syncAll(true)}});
@@ -1193,7 +1198,7 @@ $('#md').addEventListener('change',e=>{if(e.target.id=='uiz'){localStorage.ao_ui
 const bm=b=>b.m||b.t||0,bsPend=()=>{try{return JSON.parse(localStorage.ao_sybdel||'{}')}catch(e){return{}}};
 function bsyDel(id){if(!SYN())return;const p=bsPend();p[id]=Date.now();localStorage.ao_sybdel=JSON.stringify(p);syncSoon()}
 function bsyUndel(id){const p=bsPend();delete p[id];localStorage.ao_sybdel=JSON.stringify(p)}
-async function syncBank(R){const strip_=b=>{const c={...b};delete c.st;return c},
+async function syncBank(R){const strip_=b=>{const c={...b};delete c.st;delete c._fp;return c},
   push=async b=>{await syCall('',{a:'sput',key:'bank:'+b.id,t:bm(b),del:0,data:await encodeData(strip_(b))});b.st=bm(b);await put('bank',b)},
   pull=async key=>{const x=await syCall('a=sget&key='+encodeURIComponent(key)),o=await decodeData(x.code);o.st=bm(o);return o},
   bp=bsPend(),jobs=[];
@@ -1210,7 +1215,7 @@ async function syncBank(R){const strip_=b=>{const c={...b};delete c.st;return c}
     if(r.t>m){const cp=clone(b);cp.id=uid();delete cp.st;cp.m=Date.now();bank.push(cp);await put('bank',cp);const i=bank.findIndex(k=>k.id==b.id);if(i>=0)bank[i]=o;await put('bank',o)}
     else{const cp=clone(o);cp.id=uid();delete cp.st;cp.m=Date.now();bank.push(cp);await put('bank',cp);await push(b)}})}}
  for(const key in R){if(!key.startsWith('bank:'))continue;const id=key.slice(5),r=R[key];if(!r.del&&!bank.some(k=>k.id==id)&&!(id in bp))jobs.push(async()=>{const o=await pull(key);bank.push(o);await put('bank',o)})}
- let n=0;const q=[...jobs];await Promise.all([0,1,2,3].map(async()=>{while(q.length){await q.shift()();n++;if(jobs.length>6&&n%5==0)syStat('⏳ بانک سؤال: '+fa(n)+' از '+fa(jobs.length))}}));return n}
+ let n=0;const q=[...jobs];await Promise.all([0,1,2,3,4,5,6,7].map(async()=>{while(q.length){await q.shift()();n++;if(jobs.length>6&&n%5==0)syStat('⏳ بانک سؤال: '+fa(n)+' از '+fa(jobs.length))}}));return n}
 async function syncSubs(R){const r=R['subs'],lt_=+localStorage.ao_subt||0;
  if(r&&!r.del&&r.t>lt_){const x=await syCall('a=sget&key=subs');try{const a=JSON.parse(x.code);if(Array.isArray(a)){SUBS=a;localStorage.ao_subs=JSON.stringify(a);localStorage.ao_subt=r.t;return 1}}catch(e){}}
  else if(!r||lt_>r.t){const t=lt_||Date.now();await syCall('',{a:'sput',key:'subs',t,del:0,data:JSON.stringify(SUBS)});localStorage.ao_subt=t}
@@ -2506,6 +2511,31 @@ function simMaker(){const df={},N=bank.length||1;bank.forEach(b=>simTok(b.item).
  const wsum=a=>a.reduce((s,w)=>s+idf(w),0);
  return{add:it=>{const a=simTok(it);if(a.length)S.push({a,w:wsum(a)})},sim:it=>{const a=simTok(it);if(a.length<2)return false;const w=wsum(a);for(const s of S){const set=new Set(s.a),c=a.filter(x=>set.has(x));if(c.length<2)continue;if(wsum(c)/Math.min(w,s.w)>=.6)return true}return false}}}
 {const _g=mGen;mGen=function(){_g();const f=$('#md .ft');if(f&&!$('#gdd')){const d=document.createElement('div');d.className='r';d.innerHTML='<label><input type="checkbox" id="gdd" checked> 🔎 از انتخاب سؤال‌های تکراری و هم‌موضوع جلوگیری کن (مثلاً یک مطلب هم در صحیح/غلط و هم در جای‌خالی نیاید)</label>';f.parentNode.insertBefore(d,f)}}}
+
+// ---- v139: لیست درس‌ها در «ساخت آزمون از بانک» به‌صورت کتاب‌های کشویی و مرتب
+{const GRE=/^(.*?)[\s\-–—:،|]*((?:درس|فصل|بخش|واحد)\s*[\d۰-۹]+.*)$/,
+ num=t=>{const m=/[\d۰-۹]+/.exec(t.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)));return m?+m[0]:1e9},
+ cnt=v=>bank.filter(b=>v==''?!b.subj:b.subj==v).length;
+ const css=document.createElement('style');css.textContent='.gbk{margin:6px 0;border:1.5px solid var(--ln);border-radius:12px;overflow:hidden}.gbk>summary{cursor:pointer;padding:9px 12px;background:var(--cd);font-weight:800;display:flex;gap:8px;align-items:center}.gbk>summary .gn_{flex:1}.gbk .gbi{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.gbk .gbi label{border:1.5px solid var(--ln);border-radius:10px;padding:5px 10px;cursor:pointer;display:flex;gap:6px;align-items:center}.gbk .gbi label.on{border-color:var(--ac);background:var(--cd);font-weight:700}.gbk .gbi label.z{opacity:.45}.gbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.gbar input[type=search],.gbar input#gsq{flex:1;min-width:140px}';document.head.appendChild(css);
+ function build(q){const names=subjects().filter(x=>!q||x.includes(q)),G={},order=[],flat=[];
+  names.forEach(n=>{const m=GRE.exec(n.trim());if(m&&m[1].trim()){const g=m[1].trim();if(!G[g]){G[g]=[];order.push(g)}G[g].push({n,l:m[2].trim()})}else flat.push({n,l:n})});
+  let h='';const only=order.length+(flat.length?1:0)<=1;
+  order.forEach(g=>{const L=G[g].sort((a,b)=>num(a.l)-num(b.l)),tot=L.reduce((t,x)=>t+cnt(x.n),0);
+   if(L.length==1){flat.push({n:L[0].n,l:L[0].n});return}
+   h+=`<details class="gbk" ${q||only?'open':''}><summary><input type="checkbox" class="gg" title="انتخاب همه‌ی درس‌های این کتاب"><span class="gn_">📚 ${esc(g)}</span><small>${fa(L.length)} درس · ${fa(tot)} سؤال</small></summary><div class="gbi">${L.map(x=>`<label class="${cnt(x.n)?'':'z'}"><input type="checkbox" class="gs" value="${esc(x.n)}"> ${esc(x.l)} <small>(${fa(cnt(x.n))})</small></label>`).join('')}</div></details>`});
+  if(flat.length)h+=`<details class="gbk" open><summary><input type="checkbox" class="gg" title="انتخاب همه"><span class="gn_">📖 سایر درس‌ها</span><small>${fa(flat.length)} درس</small></summary><div class="gbi">${flat.map(x=>`<label class="${cnt(x.n)?'':'z'}"><input type="checkbox" class="gs" value="${esc(x.n)}"> ${esc(x.l)} <small>(${fa(cnt(x.n))})</small></label>`).join('')}</div></details>`;
+  if(bank.some(b=>!b.subj)&&!q)h+=`<div class="gbi"><label><input type="checkbox" class="gs" value=""> بدون درس <small>(${fa(cnt(''))})</small></label></div>`;
+  return h||'<div class="em">درسی پیدا نشد</div>'}
+ const sum=()=>{const n=$$('.gs:checked').length;const e=$('#gsum');if(e)e.textContent=n?fa(n)+' درس انتخاب شد · '+fa(gSel().length)+' سؤال در دسترس':'هنوز درسی انتخاب نشده';$$('.gbk .gbi label').forEach(l=>{const c=l.querySelector('input');l.classList.toggle('on',!!(c&&c.checked))});$$('.gbk').forEach(d=>{const g=d.querySelector('.gg'),a=[...d.querySelectorAll('.gs')];if(g){g.checked=a.length>0&&a.every(x=>x.checked);g.indeterminate=!g.checked&&a.some(x=>x.checked)}})};
+ const keepSel=()=>new Set($$('.gs:checked').map(x=>x.value));
+ const _g2=mGen;mGen=function(){_g2();const lab=[...document.querySelectorAll('#md label')].find(l=>l.textContent.trim()=='از کدام درس‌ها؟');if(!lab)return;const old=lab.nextElementSibling;if(!old)return;
+  const box=document.createElement('div');box.id='gsl';box.innerHTML=`<div class="gbar"><input id="gsq" placeholder="🔎 جست‌وجوی کتاب یا درس…"><button type="button" data-g="all">✔ همه</button><button type="button" data-g="none">✕ هیچ</button><button type="button" data-g="open">▾ باز کردن همه</button><button type="button" data-g="close">▴ بستن همه</button></div><div id="gst">${build('')}</div><div id="gsum" style="color:var(--ac);font-weight:700;margin:4px 0"></div>`;old.replaceWith(box);sum();gAvail()};
+ $('#md').addEventListener('input',e=>{if(e.target.id=='gsq'){const k=keepSel();$('#gst').innerHTML=build(e.target.value.trim());const vis=new Set($$('.gs').map(x=>x.value));$$('.gs').forEach(x=>{if(k.has(x.value))x.checked=true});const h=document.createElement('div');h.hidden=true;k.forEach(v=>{if(!vis.has(v)){const c=document.createElement('input');c.type='checkbox';c.className='gs';c.value=v;c.checked=true;h.appendChild(c)}});$('#gst').appendChild(h);sum();gAvail()}});
+ $('#md').addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('gg')){const d=t.closest('details');d.querySelectorAll('.gs').forEach(x=>x.checked=t.checked);sum();gAvail()}else if(t.classList&&t.classList.contains('gs'))sum()});
+ $('#md').addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('summary')&&t.classList.contains('gg')){e.stopPropagation();return}
+  const b=t.closest&&t.closest('button[data-g]');if(!b)return;const k=b.dataset.g;
+  if(k=='all')$$('.gs').forEach(x=>x.checked=true);else if(k=='none')$$('.gs').forEach(x=>x.checked=false);else $$('.gbk').forEach(d=>d.open=k=='open');sum();gAvail()},true);
+}
 
 // ---- v129: ذخیره در بانک با تشخیص سؤال ویرایش‌شده و پیشنهاد جایگزینی
 function bkSigI(i){const n=JSON.parse(JSON.stringify(i));delete n.id;delete n.bk;return JSON.stringify(n)}
