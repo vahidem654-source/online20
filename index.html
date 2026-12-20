@@ -127,7 +127,7 @@ body:not(.mtopen) #v:has(#ostk){padding-left:322px}
 </style></head><body>
 <div id="cr" class="ui">تهیه‌کننده: وحیده محجوب</div>
 <div class="ui" id="app">
-<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۴۰ <span id="ofl"></span></div></div>
+<div id="top"><header><button id="mnu">☰</button><input id="ttl" placeholder="عنوان آزمون"><button id="ub" style="display:none" title="برگردان آخرین حذف یا تغییر">↶</button><button id="rb" style="display:none" title="جلو (برگرداندن برگشت)">↷</button><button id="th">◐</button></header><div id="tabs"></div><div id="vrs">نسخه‌ی برنامه: ۱۴۱ <span id="ofl"></span></div></div>
 <main id="v"></main>
 <div id="jmp"><button id="up" title="اول صفحه">⤒</button><button id="dn" title="آخر صفحه">⤓</button></div>
 <button class="p fab" id="add">＋ سؤال</button>
@@ -1028,39 +1028,39 @@ const syCall=async(q,body,keep)=>{const C=COL();if(!C.u)throw new Error('nourl')
  const r=body?await fetch(C.u,{method:'POST',keepalive:!!keep,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,ak:C.ak})}):await fetch(C.u+'?k='+C.ak+'&'+q),j=await r.json();
  if(!j.ok){throw new Error(j.e==='a'?'oldscript':j.e==='key'?'key':(j.e||'x'))}return j};
 let syRe=0,syFT=0;
-const syncSoon=()=>{if(!SYN())return;clearTimeout(syT);syT=setTimeout(()=>syncAll(true),1500);clearTimeout(syFT);syFT=setTimeout(()=>syFast(),200)};
+const syncSoon=()=>{if(!SYN())return;clearTimeout(syT);syT=setTimeout(()=>syncAll(true),600);clearTimeout(syFT);syFT=setTimeout(()=>syFast(),200)};
 // ارسال فوری سؤال‌های تازه‌ی بانک (که هنوز هیچ‌وقت همگام نشده‌اند) بدون انتظار برای همگام‌سازی کامل؛ هنگام خروج از صفحه هم اجرا می‌شود
 async function syFast(keep){if(!SYN()||!COL().u||!db||typeof bank=='undefined')return;const bp=bsPend(),L=bank.filter(b=>!b.st&&!b._fp&&!bp[b.id]);if(!L.length)return;L.forEach(b=>b._fp=1);const q=[...L];
  try{await Promise.all([0,1,2,3,4,5].map(async()=>{while(q.length){const b=q.shift();try{const m=bm(b),c={...b};delete c.st;delete c._fp;await syCall('',{a:'sput',key:'bank:'+b.id,t:m,del:0,data:await encodeData(c)},keep);b.st=m;await put('bank',b)}catch(e){}finally{delete b._fp}}}))}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)syFast(true)});addEventListener('pagehide',()=>syFast(true));addEventListener('online',()=>syncAll(true));setTimeout(()=>syncAll(true),4000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)syFast(true)});addEventListener('pagehide',()=>syFast(true));addEventListener('online',()=>syncAll(true));setTimeout(()=>syncAll(true),1000);
 const syPend=()=>{try{return JSON.parse(localStorage.ao_sydel||'[]')}catch(e){return[]}},syPendSet=a=>localStorage.ao_sydel=JSON.stringify(a);
 function syDel(id){if(!SYN())return;syPendSet([...new Set([...syPend(),id])]);syncSoon()}
-async function syncAll(force){if(!SYN()||!COL().u||!db)return;if(syBusy){if(force)syRe=1;return}if(!force&&Date.now()-syLast<20000)return;syBusy=true;syLast=Date.now();
+async function syncAll(force){if(!SYN()||!COL().u||!db)return;if(syBusy){if(force)syRe=1;return}if(!force&&Date.now()-syLast<6000)return;syBusy=true;syLast=Date.now();
  try{syStat('⏳ در حال همگام‌سازی…');
-  for(const id of syPend()){await syCall('',{a:'sput',key:'exam:'+id,t:Date.now(),del:1,data:''});syPendSet(syPend().filter(x=>x!=id))}
+  await Promise.all(syPend().map(async id=>{await syCall('',{a:'sput',key:'exam:'+id,t:Date.now(),del:1,data:''});syPendSet(syPend().filter(x=>x!=id))}));
   const pend=syPend(),L=await syCall('a=slist'),R={};L.rows.forEach(r=>R[r.key]=r);let ch=0;
   const strip_=e=>{const c={...e};delete c.st;return c},
    push=async e=>{await syCall('',{a:'sput',key:'exam:'+e.id,t:e.t,del:0,data:await encodeData(strip_(e))});e.st=e.t;await put('exams',e)},
    pull=async key=>{const x=await syCall('a=sget&key='+encodeURIComponent(key)),o=await decodeData(x.code);o.st=o.t;return o},
    apply=async o=>{const i=exams.findIndex(k=>k.id==o.id);if(i>=0)exams[i]=o;else exams.push(o);await put('exams',o);if(ex&&ex.id==o.id)ex=o;ch++};
-  for(const e of [...exams]){const r=R['exam:'+e.id];
-   if(!r){if(!e.rows.length&&e.title==='آزمون جدید')continue;await push(e);ch++;continue}
+  const exJobs=[...exams].map(e=>async()=>{const r=R['exam:'+e.id];
+   if(!r){if(!e.rows.length&&e.title==='آزمون جدید')return;await push(e);ch++;return}
    const st=e.st||0,lc=e.t>st,rc=r.t>st;
-   if(r.t===e.t&&!r.del){if(e.st!==e.t){e.st=e.t;await put('exams',e)}continue}
-   if(!lc&&rc){if(r.del){await del('exams',e.id);exams=exams.filter(k=>k.id!=e.id);if(ex&&ex.id==e.id)ex=exams[0]||null;ch++}else await apply(await pull('exam:'+e.id));continue}
-   if(lc&&!rc){await push(e);ch++;continue}
-   if(lc&&rc){if(r.del){await push(e);ch++;continue}
+   if(r.t===e.t&&!r.del){if(e.st!==e.t){e.st=e.t;await put('exams',e)}return}
+   if(!lc&&rc){if(r.del){await del('exams',e.id);exams=exams.filter(k=>k.id!=e.id);if(ex&&ex.id==e.id)ex=exams[0]||null;ch++}else await apply(await pull('exam:'+e.id));return}
+   if(lc&&!rc){await push(e);ch++;return}
+   if(lc&&rc){if(r.del){await push(e);ch++;return}
     const o=await pull('exam:'+e.id);
     if(r.t>e.t){const cp=clone(e);cp.id=uid();cp.title+=' (نسخه‌ی قبلی این دستگاه)';delete cp.st;cp.t=Date.now();exams.push(cp);await put('exams',cp);await apply(o)}
     else{const cp=clone(o);cp.id=uid();cp.title+=' (نسخه‌ی دستگاه دیگر)';delete cp.st;cp.t=Date.now();exams.push(cp);await put('exams',cp);await push(e)}
-    ch++}}
-  for(const key in R){if(!key.startsWith('exam:'))continue;const id=key.slice(5),r=R[key];if(!r.del&&!pend.includes(id)&&!exams.some(k=>k.id==id))await apply(await pull(key))}
-  ch+=await syncBank(R);ch+=await syncSubs(R);ch+=await syncCfg(R);
+    ch++}});
+  for(const key in R){if(!key.startsWith('exam:'))continue;const id=key.slice(5),r=R[key];if(!r.del&&!pend.includes(id)&&!exams.some(k=>k.id==id))exJobs.push(async()=>{await apply(await pull(key))})}
+  {const q=[...exJobs],pool=async()=>{while(q.length)await q.shift()()};const rs=await Promise.all([Promise.all([pool(),pool(),pool(),pool()]),syncBank(R),syncSubs(R),syncCfg(R)]);ch+=rs[1]+rs[2]+rs[3]}
   {const bid=localStorage.ao_blank;if(bid){const be=exams.find(k=>k.id==bid);if(be&&!be.rows.length&&be.title==='آزمون جدید'&&!be.st&&exams.length>1){await del('exams',be.id);exams=exams.filter(k=>k.id!=bid);if(ex&&ex.id==bid)ex=exams[0];ch++}if(!be||exams.length>1)localStorage.removeItem('ao_blank')}}
   syStat('✅ آخرین همگام‌سازی: '+new Date().toLocaleTimeString('fa-IR'));
   if(ch){if(!exams.length)newExam();else if(!ex)ex=exams[0];render()}
  }catch(err){syStat(err.message=='oldscript'?'⚠️ کد اسکریپت گوگل قدیمی است؛ «کپی کد اسکریپت» را بزن، جایگزین کن و New version منتشر کن.':err.message=='key'?'⚠️ کلید قبول نشد؛ «کد اتصال» را دوباره وارد کن.':'⚠️ همگام‌سازی انجام نشد (اینترنت یا اتصال).')}finally{syBusy=false;if(syRe){syRe=0;setTimeout(()=>syncAll(true),300)}}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAll()});setInterval(()=>{if(!document.hidden)syncAll()},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAll()});addEventListener('pageshow',()=>syncAll());addEventListener('focus',()=>syncAll());setInterval(()=>{if(!document.hidden)syncAll()},120000);
 $('#v').addEventListener('change',e=>{if(e.target.id=='sy_on'){localStorage.ao_sync=e.target.checked?'1':'';if(e.target.checked)syncAll(true);else syStat('همگام‌سازی خاموش است')}});
 $('#v').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a=='sysync'){if(localStorage.ao_sync!=='1'){localStorage.ao_sync='1';const c=$('#sy_on');if(c)c.checked=true}syncAll(true)}});
 
@@ -1219,7 +1219,7 @@ async function syncBank(R){const strip_=b=>{const c={...b};delete c.st;delete c.
     if(r.t>m){const cp=clone(b);cp.id=uid();delete cp.st;cp.m=Date.now();bank.push(cp);await put('bank',cp);const i=bank.findIndex(k=>k.id==b.id);if(i>=0)bank[i]=o;await put('bank',o)}
     else{const cp=clone(o);cp.id=uid();delete cp.st;cp.m=Date.now();bank.push(cp);await put('bank',cp);await push(b)}})}}
  for(const key in R){if(!key.startsWith('bank:'))continue;const id=key.slice(5),r=R[key];if(!r.del&&!bank.some(k=>k.id==id)&&!(id in bp))jobs.push(async()=>{const o=await pull(key);bank.push(o);await put('bank',o)})}
- let n=0;const q=[...jobs];await Promise.all([0,1,2,3,4,5,6,7].map(async()=>{while(q.length){await q.shift()();n++;if(jobs.length>6&&n%5==0)syStat('⏳ بانک سؤال: '+fa(n)+' از '+fa(jobs.length))}}));return n}
+ let n=0;const q=[...jobs];await Promise.all([0,1,2,3,4,5].map(async()=>{while(q.length){await q.shift()();n++;if(jobs.length>6&&n%5==0)syStat('⏳ بانک سؤال: '+fa(n)+' از '+fa(jobs.length))}}));return n}
 async function syncSubs(R){const r=R['subs'],lt_=+localStorage.ao_subt||0;
  if(r&&!r.del&&r.t>lt_){const x=await syCall('a=sget&key=subs');try{const a=JSON.parse(x.code);if(Array.isArray(a)){SUBS=a;localStorage.ao_subs=JSON.stringify(a);localStorage.ao_subt=r.t;return 1}}catch(e){}}
  else if(!r||lt_>r.t){const t=lt_||Date.now();await syCall('',{a:'sput',key:'subs',t,del:0,data:JSON.stringify(SUBS)});localStorage.ao_subt=t}
@@ -2040,12 +2040,12 @@ const CFGS=[['ros','ao_ros','[]'],['hdl','ao_hdl','[]'],['otp','ao_otp','[]'],['
 function cfgMerge(a,b){try{const x=JSON.parse(a||'null'),y=JSON.parse(b||'null');if(Array.isArray(x)||Array.isArray(y)){const o=[...(Array.isArray(y)?y:[])],ids=new Set(o.map(v=>v&&v.id));(Array.isArray(x)?x:[]).forEach(v=>{if(!(v&&ids.has(v.id)))o.push(v)});return JSON.stringify(o)}
  const o={...(y||{})};Object.entries(x||{}).forEach(([k,v])=>{o[k]=Array.isArray(v)?[...new Set([...(Array.isArray(o[k])?o[k]:[]),...v])]:(o[k]!==undefined?o[k]:v)});return JSON.stringify(o)}catch(e){return b||a}}
 async function syncCfg(R){let ch=0;
- for(const [k,ls,empty] of CFGS){const key='cfg:'+k,tk=ls+'_t',lt=+localStorage[tk]||0,cur=localStorage[ls]||empty,r=R[key],hasLocal=cur!==empty&&cur!=='';
+ await Promise.all(CFGS.map(async([k,ls,empty])=>{const key='cfg:'+k,tk=ls+'_t',lt=+localStorage[tk]||0,cur=localStorage[ls]||empty,r=R[key],hasLocal=cur!==empty&&cur!=='';
   if(r&&!r.del&&r.t>lt){const x=await syCall('a=sget&key='+encodeURIComponent(key));let nv=x.code;
-   if(!lt&&hasLocal){nv=cfgMerge(cur,x.code);const t=Math.max(Date.now(),r.t+1);localStorage[ls]=nv;localStorage[tk]=t;await syCall('',{a:'sput',key,t,del:0,data:nv});ch++;continue}
+   if(!lt&&hasLocal){nv=cfgMerge(cur,x.code);const t=Math.max(Date.now(),r.t+1);localStorage[ls]=nv;localStorage[tk]=t;await syCall('',{a:'sput',key,t,del:0,data:nv});ch++;return}
    localStorage[ls]=nv;localStorage[tk]=r.t;ch++}
   else if(!r){if(hasLocal){const t=lt||Date.now();await syCall('',{a:'sput',key,t,del:0,data:cur});localStorage[tk]=t}}
-  else if(!r.del&&lt>r.t){await syCall('',{a:'sput',key,t:lt,del:0,data:cur})}}
+  else if(!r.del&&lt>r.t){await syCall('',{a:'sput',key,t:lt,del:0,data:cur})}}));
  return ch}
 
 // ---- v67: کلید روشن/خاموش حذف خودکار همزه (هٔ ← ه)
